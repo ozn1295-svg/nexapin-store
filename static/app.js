@@ -432,7 +432,18 @@ function logout() {
   window.location.href = '/';
 }
 
+function setFavicon(url) {
+  let link = document.querySelector("link[rel~='icon']");
+  if (!link) {
+    link = document.createElement('link');
+    link.rel = 'icon';
+    document.head.appendChild(link);
+  }
+  link.href = url || '/favicon.ico';
+}
+
 async function bootApp(onReady) {
+  setFavicon('/favicon.ico');
   injectShell();
   const gErr = new URLSearchParams(window.location.search).get('google_error');
   if (gErr) {
@@ -450,6 +461,7 @@ async function bootApp(onReady) {
     NexaApp.config = cfg;
     document.getElementById('announcementBar').textContent = cfg.settings.announcement || '';
     document.getElementById('navSiteName').textContent = cfg.settings.site_name || 'NexaPin';
+    if (cfg.settings.site_favicon) setFavicon(cfg.settings.site_favicon);
   } catch (e) { console.error(e); }
 
   if (NexaApp.token) {

@@ -198,6 +198,7 @@ def get_store_config():
         "announcement",
         "currency",
         "support_email",
+        "site_favicon",
         "iban_info",
         "paytr_enabled",
     }
@@ -1838,10 +1839,10 @@ async def admin_upload_image(
     file: UploadFile = File(...), admin: dict = Depends(require_admin)
 ):
     ext = os.path.splitext(file.filename or "")[1].lower()
-    if ext not in {".png", ".jpg", ".jpeg", ".webp", ".gif"}:
+    if ext not in {".png", ".jpg", ".jpeg", ".webp", ".gif", ".ico", ".svg"}:
         raise HTTPException(
             status_code=400,
-            detail="Sadece PNG, JPG, WEBP veya GIF görseller yüklenebilir.",
+            detail="Sadece PNG, JPG, WEBP, GIF, ICO veya SVG görseller yüklenebilir.",
         )
     content = await file.read()
     if len(content) > 5 * 1024 * 1024:
@@ -2140,6 +2141,23 @@ def admin_delete_expense(expense_id: int, admin: dict = Depends(require_admin)):
 
 os.makedirs(STATIC_DIR, exist_ok=True)
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+
+
+@app.get("/favicon.ico")
+def serve_favicon():
+    conn = get_db()
+    row = conn.execute(
+        "SELECT value FROM site_settings WHERE key = 'site_favicon'"
+    ).fetchone()
+    conn.close()
+    fav = row["value"] if row else "/static/images/favicon.svg"
+    rel = fav.lstrip("/").replace("/", os.sep)
+    if rel.startswith("static" + os.sep):
+        rel = rel[len("static" + os.sep) :]
+    target = os.path.join(STATIC_DIR, rel)
+    if os.path.exists(target):
+        return FileResponse(target)
+    return FileResponse(os.path.join(STATIC_DIR, "images", "favicon.svg"))
 
 
 @app.get("/")

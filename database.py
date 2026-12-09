@@ -224,6 +224,7 @@ def init_db() -> None:
         "announcement": "Tüm Valorant VP ve Yapay Zeka Hesaplarında %15 İndirim! Kupon: NEXA15",
         "currency": "₺",
         "support_email": "destek@nexapin.com",
+        "site_favicon": "/static/images/favicon.svg",
         "iban_info": "TR00 0000 0000 0000 0000 0000 00 - NexaPin Bilişim",
         "paytr_enabled": "1",
         "paytr_merchant_id": "",

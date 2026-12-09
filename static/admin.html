@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>NexaPin — Yönetici Kontrol Paneli</title>
+  <link rel="icon" href="/favicon.ico" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -1173,7 +1174,19 @@
           <label class="block text-xs text-slate-400 mb-1">${labels[k]}</label>
           <input name="${k}" value="${cfg.settings[k] || ''}" class="w-full bg-slate-900 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white" />
         </div>
-      `).join('') + `<button type="submit" class="px-6 py-3 rounded-xl bg-violet-600 hover:bg-violet-500 font-semibold text-sm text-white">Ayarları Kaydet</button>`;
+      `).join('') + `
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Site İkonu / Tarayıcı Sekme Fotosu (Favicon)</label>
+          <div class="flex items-center gap-3">
+            <img id="favPreview" src="${cfg.settings.site_favicon || '/favicon.ico'}" class="w-10 h-10 rounded-xl object-cover bg-slate-900 border border-white/10 p-1" />
+            <input id="siteFaviconInput" name="site_favicon" value="${cfg.settings.site_favicon || '/static/images/favicon.svg'}" class="flex-1 bg-slate-900 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white" />
+            <label class="cursor-pointer px-4 py-2.5 rounded-xl bg-cyan-600/20 hover:bg-cyan-600/30 border border-cyan-500/30 text-cyan-300 text-xs font-semibold shrink-0">
+              İkon Yükle
+              <input type="file" accept="image/*" class="hidden" onchange="uploadImageToField(this, 'siteFaviconInput', 'favPreview')" />
+            </label>
+          </div>
+        </div>
+        <button type="submit" class="px-6 py-3 rounded-xl bg-violet-600 hover:bg-violet-500 font-semibold text-sm text-white">Ayarları Kaydet</button>`;
     }
     async function saveSettings(e) {
       e.preventDefault();
