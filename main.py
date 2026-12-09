@@ -596,7 +596,7 @@ def checkout(data: CheckoutIn, user: dict = Depends(get_current_user)):
             elif prod["delivery_type"] == "supplier":
                 settings = get_settings_dict(conn)
                 keys_to_deliver = fetch_supplier_keys(
-                    settings, prod["slug"], item.quantity
+                    settings, prod["slug"], item.quantity, prod["supplier_product_id"] or ""
                 )
             else:
                 keys_to_deliver = [
@@ -2004,6 +2004,61 @@ def admin_test_supplier(admin: dict = Depends(require_admin)):
         return {"message": msg}
     except Exception as exc:
         raise HTTPException(status_code=400, detail=f"Tedarikçi API Hatası: {exc}")
+
+
+@app.post("/api/admin/integrations/sync-foxreload-prices")
+def admin_sync_foxreload_prices(admin: dict = Depends(require_admin)):
+    import urllib.parse
+    import urllib.request
+
+    conn = get_db()
+    s = get_settings_dict(conn)
+    api_url = s.get("supplier_api_url", "").strip().rstrip("/") or "https://public-api.foxreload.com"
+    api_key = s.get("supplier_api_key", "").strip()
+    if not api_key:
+        conn.close()
+        raise HTTPException(status_code=400, detail="Önce FoxReload API Key kaydedin.")
+
+    usd_try = 36.0
+    max_pct = float(s.get("max_profit_pct", "25") or 25)
+    if max_pct > 30:
+        max_pct = 30.0
+
+    mapping = {
+        "steam-20-usd": "Steam Wallet 20",
+        "chatgpt-plus-1-ay": "ChatGPT Plus",
+        "spotify-premium-3-ay": "Spotify Gift Card",
+        "windows-11-pro-key": "Windows 11",
+        "valorant-1450-vp": "Valorant",
+    }
+    updated = 0
+    for slug, q in mapping.items():
+        try:
+            url = f"{api_url}/api/products/search?query={urllib.parse.quote(q)}&withStockOnly=true&limit=1"
+            req = urllib.request.Request(
+                url,
+                headers={"X-API-Key": api_key, "X-Currency": "usd", "Accept": "application/json"},
+            )
+            with urllib.request.urlopen(req, timeout=10) as r:
+                items = json.loads(r.read().decode("utf-8"))
+            if items:
+                it = items[0]
+                usd_price = float(it.get("price") or 0)
+                if usd_price > 0:
+                    cost_tl = round(usd_price * usd_try, 2)
+                    sale_tl = round(cost_tl * (1.0 + min(max_pct, 25.0) / 100.0), 2)
+                    old_tl = round(sale_tl * 1.25, 2)
+                    conn.execute(
+                        "UPDATE products SET cost_price = ?, price = ?, old_price = ?, supplier_product_id = ? WHERE slug = ?",
+                        (cost_tl, sale_tl, old_tl, it.get("id", ""), slug),
+                    )
+                    updated += 1
+        except Exception:
+            continue
+    conn.commit()
+    conn.close()
+    log_activity(admin["username"], "YÖNETİM", f"FoxReload canlı fiyatları eşitlendi ({updated} ürün)")
+    return {"updated": updated, "message": f"{updated} ürünün alış maliyeti ve satış fiyatı FoxReload canlı USD kuruna göre güncellendi!"}
 
 
 # ---------------- Public Blog APIs ---------------- #

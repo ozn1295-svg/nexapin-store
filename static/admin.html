@@ -1238,7 +1238,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h3 class="font-bold text-white text-sm">Harici EPIN Tedarikçi API (Otomatik Kod Çekme)</h3>
             <div class="flex items-center gap-2">
-              <span class="text-[11px] text-emerald-300">Reloadly: 0 $ Kurulum</span>
+              <button type="button" onclick="syncFoxReloadPrices()" class="text-[11px] px-2.5 py-1 rounded bg-emerald-600/25 hover:bg-emerald-600/35 text-emerald-300 font-semibold">Fiyatları FoxReload'a Eşitle</button>
               <button type="button" onclick="testSupplier()" class="text-[11px] px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-cyan-300">Bağlantıyı Test Et</button>
             </div>
           </div>
@@ -1347,6 +1347,13 @@
     async function testSupplier() {
       try {
         const res = await api('/api/admin/integrations/test-supplier', { method: 'POST' });
+        toast(res.message);
+      } catch (err) { toast(err.message, true); }
+    }
+
+    async function syncFoxReloadPrices() {
+      try {
+        const res = await api('/api/admin/integrations/sync-foxreload-prices', { method: 'POST' });
         toast(res.message);
       } catch (err) { toast(err.message, true); }
     }

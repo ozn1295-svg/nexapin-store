@@ -61,6 +61,7 @@ def init_db() -> None:
             badge TEXT,
             image_url TEXT,
             delivery_type TEXT NOT NULL DEFAULT 'auto',
+            supplier_product_id TEXT DEFAULT '',
             is_active INTEGER NOT NULL DEFAULT 1,
             sales_count INTEGER NOT NULL DEFAULT 0,
             created_at TEXT NOT NULL,
@@ -198,6 +199,8 @@ def init_db() -> None:
     prod_cols = [r["name"] for r in cur.execute("PRAGMA table_info(products)").fetchall()]
     if "cost_price" not in prod_cols:
         cur.execute("ALTER TABLE products ADD COLUMN cost_price REAL NOT NULL DEFAULT 0.0")
+    if "supplier_product_id" not in prod_cols:
+        cur.execute("ALTER TABLE products ADD COLUMN supplier_product_id TEXT DEFAULT ''")
     item_cols = [r["name"] for r in cur.execute("PRAGMA table_info(order_items)").fetchall()]
     if "unit_cost" not in item_cols:
         cur.execute("ALTER TABLE order_items ADD COLUMN unit_cost REAL NOT NULL DEFAULT 0.0")

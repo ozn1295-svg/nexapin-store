@@ -328,7 +328,10 @@ def test_supplier_connection(settings: Dict[str, str]) -> str:
 
 
 def fetch_supplier_keys(
-    settings: Dict[str, str], product_slug: str, quantity: int
+    settings: Dict[str, str],
+    product_slug: str,
+    quantity: int,
+    supplier_product_id: str = "",
 ) -> List[str]:
     provider = settings.get("supplier_provider", "reloadly_sandbox")
     api_url = settings.get("supplier_api_url", "").strip().rstrip("/")
@@ -339,25 +342,60 @@ def fetch_supplier_keys(
         )
 
     if provider == "foxreload" or "foxreload.com" in api_url:
+        if not supplier_product_id:
+            raise RuntimeError(
+                "Bu ürün için FoxReload Ürün ID (supplier_product_id) tanımlı değil."
+            )
+        import secrets
+        import time
+
+        headers = {
+            "X-API-Key": api_key,
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+            "X-Currency": "usd",
+        }
+        order_payload = json.dumps(
+            {
+                "items": [{"productId": supplier_product_id, "quantity": quantity}],
+                "idempotencyKey": f"nx-{secrets.token_hex(6)}",
+                "isMock": False,
+            }
+        ).encode("utf-8")
         req = urllib.request.Request(
-            f"{api_url}/api/access/me",
-            headers={"X-API-Key": api_key, "Accept": "application/json"},
-            method="GET",
+            f"{api_url}/api/orders/", data=order_payload, headers=headers, method="POST"
         )
-        with urllib.request.urlopen(req, timeout=10) as resp:
-            me = json.loads(resp.read().decode("utf-8"))
-        bal_req = urllib.request.Request(
-            f"{api_url}/api/access/me/balances/",
-            headers={"X-API-Key": api_key, "Accept": "application/json"},
-            method="GET",
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            order_data = json.loads(resp.read().decode("utf-8"))
+        oid = order_data.get("id")
+        if not oid:
+            raise RuntimeError("FoxReload siparişi oluşturulamadı.")
+
+        pay_req = urllib.request.Request(
+            f"{api_url}/api/orders/{oid}/pay", data=b"{}", headers=headers, method="POST"
         )
-        try:
-            with urllib.request.urlopen(bal_req, timeout=10) as bresp:
-                bals = json.loads(bresp.read().decode("utf-8"))
-                bal_str = f" • Bakiye: {bals}"
-        except Exception:
-            bal_str = ""
-        return f"FoxReload bağlantısı başarılı! Hesap: {me.get('email', 'OK')}{bal_str}"
+        with urllib.request.urlopen(pay_req, timeout=15) as presp:
+            presp.read()
+
+        for _ in range(5):
+            get_req = urllib.request.Request(
+                f"{api_url}/api/orders/{oid}", headers=headers, method="GET"
+            )
+            with urllib.request.urlopen(get_req, timeout=10) as gresp:
+                odet = json.loads(gresp.read().decode("utf-8"))
+            keys = []
+            for it in odet.get("items", []):
+                for code in it.get("codes", []) or it.get("pins", []) or it.get("credentials", []):
+                    if isinstance(code, dict):
+                        keys.append(code.get("code") or code.get("pin") or json.dumps(code))
+                    else:
+                        keys.append(str(code))
+            if len(keys) >= quantity:
+                return keys[:quantity]
+            time.sleep(1.2)
+        raise RuntimeError(
+            f"FoxReload siparişi (#{oid}) oluşturuldu ancak kodlar henüz hazır değil."
+        )
 
     if provider.startswith("reloadly") or "reloadly.com" in api_url:
         token = _get_reloadly_token(api_url, api_key)
