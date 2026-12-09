@@ -436,12 +436,12 @@ def seed_blog_posts() -> None:
             (etitle, eslug, esum, ebody, ecover, ecat, 35 + (j * 7) % 210, now),
         )
 
-    # Ensure every existing post in DB gets a varied distinct cover from c1..c24
+    # Ensure every existing post in DB gets its own unique post-{id}.svg cover
     all_ids = [r[0] for r in cur.execute("SELECT id FROM blog_posts ORDER BY id ASC").fetchall()]
-    for n, pid in enumerate(all_ids, 1):
+    for pid in all_ids:
         cur.execute(
             "UPDATE blog_posts SET cover_image = ? WHERE id = ?",
-            (f"/static/images/blog/c{((n - 1) % 24) + 1}.svg", pid),
+            (f"/static/images/blog/post-{pid}.svg", pid),
         )
 
     conn.commit()

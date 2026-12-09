@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#052e1b"/><stop offset="100%" stop-color="#050811"/>
+    </linearGradient>
+    <radialGradient id="gl" cx="64%" cy="54%" r="60%">
+      <stop offset="0%" stop-color="#10b981" stop-opacity="0.45"/><stop offset="100%" stop-color="#10b981" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#bg)"/>
+  <rect width="800" height="450" fill="url(#gl)"/>
+  <circle cx="444" cy="243" r="138" fill="#10b981" fill-opacity="0.14"/>
+  <rect x="594" y="132" width="130" height="130" rx="26" fill="#10b981" fill-opacity="0.13" transform="rotate(146 560 150)"/>
+  <rect x="52" y="52" width="185" height="32" rx="16" fill="#10b981" fill-opacity="0.25" stroke="#10b981" stroke-opacity="0.7"/>
+  <text x="144" y="73" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">Oyun Rehberi</text>
+  <text x="54" y="235" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="34" font-weight="800" fill="#ffffff">EA Play Üyeliği ile FIFA / FC 25 E...</text>
+  <rect x="54" y="268" width="110" height="5" rx="2.5" fill="#10b981"/>
+  <text x="54" y="395" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="15" font-weight="600" fill="#94a3b8">NexaPin Rehber #178</text>
+</svg>

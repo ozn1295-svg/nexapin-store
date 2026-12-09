@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2b0f54"/><stop offset="100%" stop-color="#050811"/>
+    </linearGradient>
+    <radialGradient id="gl" cx="79%" cy="47%" r="60%">
+      <stop offset="0%" stop-color="#a855f7" stop-opacity="0.45"/><stop offset="100%" stop-color="#a855f7" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#bg)"/>
+  <rect width="800" height="450" fill="url(#gl)"/>
+  <circle cx="264" cy="80" r="124" fill="#a855f7" fill-opacity="0.14"/>
+  <rect x="464" y="172" width="130" height="130" rx="26" fill="#a855f7" fill-opacity="0.13" transform="rotate(316 560 150)"/>
+  <rect x="52" y="52" width="185" height="32" rx="16" fill="#a855f7" fill-opacity="0.25" stroke="#a855f7" stroke-opacity="0.7"/>
+  <text x="144" y="73" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">Yazılım</text>
+  <text x="54" y="235" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="34" font-weight="800" fill="#ffffff">Dijital Lisans ve EPIN Mağazası Ku...</text>
+  <rect x="54" y="268" width="110" height="5" rx="2.5" fill="#a855f7"/>
+  <text x="54" y="395" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="15" font-weight="600" fill="#94a3b8">NexaPin Rehber #188</text>
+</svg>

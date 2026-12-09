@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1a2e05"/><stop offset="100%" stop-color="#060913"/>
+    </linearGradient>
+    <radialGradient id="gl" cx="75%" cy="25%" r="60%">
+      <stop offset="0%" stop-color="#84cc16" stop-opacity="0.5"/><stop offset="100%" stop-color="#84cc16" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#bg)"/>
+  <rect width="800" height="450" fill="url(#gl)"/>
+  <circle cx="670" cy="100" r="150" fill="#84cc16" fill-opacity="0.16"/>
+  <rect x="52" y="52" width="175" height="34" rx="17" fill="#84cc16" fill-opacity="0.24" stroke="#84cc16" stroke-opacity="0.7"/>
+  <text x="139" y="74" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">ANINDA TESLIM</text>
+  <text x="54" y="230" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="52" font-weight="800" fill="#ffffff">RAZER GOLD</text>
+  <text x="54" y="282" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="25" font-weight="600" fill="#cbd5e1">250 INR PIN</text>
+  <rect x="54" y="325" width="95" height="5" rx="2.5" fill="#84cc16"/>
+  <text x="54" y="392" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="15" font-weight="600" fill="#94a3b8">NexaPin • 7/24 Otomatik Teslimat</text>
+</svg>
