@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+  <defs>
+    <linearGradient id="bg7" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#271705"/>
+      <stop offset="100%" stop-color="#050811"/>
+    </linearGradient>
+    <radialGradient id="gl7" cx="79%" cy="52%" r="65%">
+      <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#bg7)"/>
+  <rect width="800" height="450" fill="url(#gl7)"/>
+  <circle cx="535" cy="109" r="91" fill="#f59e0b" fill-opacity="0.14"/>
+  <rect x="613" y="159" width="140" height="140" rx="28" fill="#f59e0b" fill-opacity="0.12" transform="rotate(84 580 140)"/>
+  <rect x="52" y="52" width="180" height="32" rx="16" fill="#f59e0b" fill-opacity="0.25" stroke="#f59e0b" stroke-opacity="0.7"/>
+  <text x="142" y="73" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">Cüzdan Kodu</text>
+  <text x="54" y="235" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="48" font-weight="800" fill="#ffffff">RAZER & EPİN</text>
+  <rect x="54" y="268" width="110" height="5" rx="2.5" fill="#f59e0b"/>
+  <text x="54" y="395" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="15" font-weight="600" fill="#94a3b8">NexaPin Blog #07 • Güncel Rehber</text>
+</svg>

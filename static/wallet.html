@@ -88,7 +88,7 @@
                 <span class="font-semibold text-cyan-300">2. Transfer Açıklama Kodu</span>
                 <button type="button" onclick="copyText(document.getElementById('eftRefCode').textContent.trim())" class="px-2.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[11px] text-white">Kodu Kopyala</button>
               </div>
-              <div id="eftRefCode" class="font-mono text-xs font-bold text-cyan-300 bg-slate-950/70 p-2 rounded-lg">NXP-MISAFIR</div>
+              <div id="eftRefCode" class="font-mono text-xs font-bold text-cyan-300 bg-slate-950/70 p-2 rounded-lg">NXP-000000</div>
               <p class="text-[11px] text-slate-400 leading-relaxed">
                 Bankanızdan FAST/EFT gönderirken <strong>Açıklama</strong> kısmına bu kodu yazın.
               </p>
@@ -206,11 +206,18 @@
     let savedCardsCache = [];
     let modalSaveOnly = false;
 
+    function generateUniqueTransferCode() {
+      const rand = Math.floor(100000 + Math.random() * 900000);
+      const el = document.getElementById('eftRefCode');
+      if (el) el.textContent = `NXP-${rand}`;
+    }
+
     function updateMethodUI() {
       const m = document.getElementById('depMethod').value;
       const isCard = m.includes('Kart') || m.includes('Shopier');
       document.getElementById('cardInfoBox').classList.toggle('hidden', !isCard);
       document.getElementById('eftInfoBox').classList.toggle('hidden', isCard);
+      if (!isCard) generateUniqueTransferCode();
       document.getElementById('depSubmitBtn').textContent = m.includes('Shopier')
         ? 'Shopier ile Ödemeye Geç'
         : isCard ? 'Kart ile Ödemeye Geç' : 'Ödeme Bildirimi Gönder';
@@ -395,7 +402,7 @@
       }
       document.getElementById('walletBalBig').textContent = `${NexaApp.user.balance.toFixed(2)} ₺`;
       document.getElementById('walletSpentBig').textContent = `${(NexaApp.user.total_spent || 0).toFixed(2)} ₺`;
-      document.getElementById('eftRefCode').textContent = `NXP-${NexaApp.user.username.toUpperCase()}`;
+      generateUniqueTransferCode();
 
       const data = await api('/api/wallet/transactions');
       if (!data.transactions.length) {
@@ -458,6 +465,7 @@
         });
         NexaApp.user.balance = res.new_balance;
         updateAuthUI();
+        generateUniqueTransferCode();
         showToast(res.message, 'success');
         await loadHistory();
       } catch (err) {

@@ -267,7 +267,7 @@ def seed_blog_posts() -> None:
     conn = get_db()
     cur = conn.cursor()
     existing_posts = cur.execute("SELECT COUNT(*) FROM blog_posts").fetchone()[0]
-    if existing_posts >= 135:
+    if existing_posts >= 188:
         conn.close()
         return
 
@@ -352,14 +352,97 @@ def seed_blog_posts() -> None:
                 f"2. Anında Otomatik Teslimat: NexaPin üzerinden verilen siparişlerde kodunuz saniyeler içinde Siparişlerim ekranına düşer.\n"
                 f"3. Güvenli Ödeme ve Destek: Shopier, FAST/Havale veya kayıtlı kartınızla güvenle işlem yapabilir, 7/24 Destek Merkezimizden yardım alabilirsiniz."
             )
+            cover_path = f"/static/images/blog/c{((idx - 1) % 24) + 1}.svg"
             cur.execute(
                 """
                 INSERT OR IGNORE INTO blog_posts (title, slug, summary, content, cover_image, category, is_published, views, created_at)
                 VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?)
                 """,
-                (t, s, f"{brand}: {angle_desc}", body, img, cat, 20 + (idx * 3) % 180, now),
+                (t, s, f"{brand}: {angle_desc}", body, cover_path, cat, 20 + (idx * 3) % 180, now),
             )
             idx += 1
+
+    # 50 additional unique long-tail Turkish SEO articles
+    extra_seo = [
+        ("Valorant Gece Pazarı 2026: En İyi Skinler ve VP Hesaplama", "Oyun Rehberi", "Gece Pazarı indirimlerinde VP maliyetinizi en aza indirmenin yolları."),
+        ("Steam Aile Paylaşımı Nasıl Açılır? Adım Adım Kurulum", "Oyun Rehberi", "Tek kütüphaneyi arkadaşlarınız ve ailenizle paylaşma rehberi."),
+        ("CS2 Seçkin (Prime) Durumu Ne İşe Yarar ve Nasıl Alınır?", "Oyun Rehberi", "Counter-Strike 2 haftalık kasa düşürme ve dereceli maç avantajları."),
+        ("Discord Nitro Sunucu Takviyesi (Boost) Avantajları Nelerdir?", "Dijital Abonelik", "Sunucunuzu seviye 3'e çıkarmanın ve HD yayın açmanın detayları."),
+        ("ChatGPT Plus vs Ücretsiz Sürüm: Aradaki Farklar", "Yapay Zeka", "GPT-4o limitleri, dosya analizi ve görsel üretim karşılaştırması."),
+        ("Canva Pro ile Tek Tıkla Arka Plan Silme ve Marka Kiti", "Yapay Zeka", "Sosyal medya tasarımlarınızı dakikalar içinde profesyonel hale getirin."),
+        ("Windows 11 Format Sonrası Dijital Lisans Etkinleştirme", "Yazılım", "Temiz kurulum sonrası Retail ürün anahtarınızı tekrar girme rehberi."),
+        ("Razer Gold Pin Nerelerde Kullanılır? Tüm Oyunlar Listesi", "Oyun Rehberi", "PUBG, Mobile Legends, Knight Online ve yüzlerce oyunda Razer Gold."),
+        ("Spotify Aile Planı vs Bireysel Plan: Hangisi Daha Kârlı?", "Dijital Abonelik", "2026 Spotify abonelik seçenekleri ve dijital kodla uzatma."),
+        ("Fortnite V-Papel ve Paket Kodları Güvenle Nasıl Yüklenir?", "Oyun Rehberi", "Epic Games ve Xbox üzerinden Fortnite paketlerini aktif etme adımları."),
+        ("Minecraft Java Edition ile Bedrock Edition Arasındaki Farklar", "Oyun Rehberi", "PC ve konsol oyuncuları için doğru Minecraft sürümünü seçme kılavuzu."),
+        ("EA SPORTS FC 25 Ultimate Team Points ile Paket Açma Taktikleri", "Oyun Rehberi", "FC 25 kadro kurma görevleri ve puan harcama stratejileri."),
+        ("Google Play Hediye Kodu Nasıl Bozdurulur ve Kullanılır?", "Dijital Abonelik", "Android cihazlarda oyun içi satın alma ve uygulama ödeme rehberi."),
+        ("Hesap Güvenliği İçin 2FA (İki Aşamalı Doğrulama) Nasıl Açılır?", "Güvenlik", "Steam Guard, Riot 2FA ve Discord Authenticator kurulumu."),
+        ("Steam Bölge ve Para Birimi Değişikliği Kuralları", "Oyun Rehberi", "Global ve yerel Steam cüzdan kodları hakkında bilmeniz gerekenler."),
+        ("Valorant Crosshair (Nişangah) Kodları ve Pro Oyuncu Ayarları", "Oyun Rehberi", "Nişangah kodlarını içe aktarma ve FPS artırma ayarları."),
+        ("Windows 11 Pro BitLocker Şifreleme ve Uzak Masaüstü", "Yazılım", "Home ve Pro sürümleri arasındaki profesyonel farklar."),
+        ("Canva Pro ile YouTube Küçük Resmi (Thumbnail) Tasarlama", "Yapay Zeka", "Tıklanma oranını artıran kapak tasarımı şablonları."),
+        ("ChatGPT ile Python ve Web Kodlama Asistanı Kullanımı", "Yapay Zeka", "Yazılım geliştiriciler için en etkili prompt teknikleri."),
+        ("Discord Nitro İle 4K 60FPS Ekran Paylaşımı Nasıl Yapılır?", "Dijital Abonelik", "Yayın kalitesi ve ses ayarlarını optimize etme rehberi."),
+        ("Netflix Hediye Kartı ile Kredi Kartsız Abonelik Başlatma", "Dijital Abonelik", "Kart bilgisi paylaşmadan güvenli Netflix ödemesi yapma."),
+        ("PUBG New State NC Kodları Nasıl Aktif Edilir?", "Oyun Rehberi", "Resmi web sitesi üzerinden ID ile anında NC yükleme."),
+        ("Steam İndirim Takvimi 2026: En Büyük İndirim Dönemleri", "Oyun Rehberi", "Yaz, Kış ve Sonbahar Steam indirim tarihleri."),
+        ("Orijinal Yazılım Lisansı Kullanmanın Sistem Performansına Etkisi", "Yazılım", "Korsan/crack yazılımların riskleri ve orijinal key avantajı."),
+        ("Roblox Robux Hediye Kartı İle Avatar Eşyası Alma", "Oyun Rehberi", "Roblox.com/redeem üzerinden güvenli kod kullanımı."),
+        ("League of Legends Şampiyon Kostümleri İçin En Uygun RP Paketleri", "Oyun Rehberi", "Sandık ve etkinlik kartları için RP planlaması."),
+        ("PlayStation Plus Essential, Extra ve Deluxe Karşılaştırması", "Oyun Rehberi", "Hangi PS Plus paketinin size uygun olduğunu öğrenin."),
+        ("Xbox Game Pass Ultimate ile Hem PC Hem Konsolda Oyun Oynama", "Oyun Rehberi", "Yüzlerce oyuna tek abonelikle erişim rehberi."),
+        ("YouTube Premium Aile ve Bireysel Kod Avantajları", "Dijital Abonelik", "Reklamsız video ve YouTube Music kullanımı."),
+        ("Dijital Ürün Alırken Dolandırıcılıktan Korunmanın 5 Altın Kuralı", "Güvenlik", "Güvenli ödeme, 3D Secure ve anında teslimat kontrolü."),
+        ("Valorant FPS Artırma ve Ping Düşürme Rehberi", "Oyun Rehberi", "En iyi grafik ayarları ve ağ optimizasyonu."),
+        ("Steam Cüzdan Bakiyesi ile Topluluk Pazarı Kullanımı", "Oyun Rehberi", "CS2 ve Dota 2 eşya alım satım kuralları."),
+        ("ChatGPT Plus Özel GPT'ler (Custom GPTs) Nasıl Kullanılır?", "Yapay Zeka", "SEO, çeviri ve ders çalışma için hazır yapay zeka botları."),
+        ("Canva Pro Takım Daveti Nedir? Kendi Hesabıma Zarar Verir mi?", "Yapay Zeka", "Mevcut projelerinizi kaybetmeden Pro özelliklere geçin."),
+        ("Windows 11 Hızlandırma ve Gereksiz Arka Plan Servislerini Kapatma", "Yazılım", "Oyun ve iş bilgisayarları için temiz performans ayarları."),
+        ("Microsoft Office 365 vs Office 2021 Tek Seferlik Lisans", "Yazılım", "Bulut depolama ve Word/Excel güncellemeleri karşılaştırması."),
+        ("Apple App Store ve iTunes Hediye Kartı Nasıl Kullanılır?", "Dijital Abonelik", "iPhone ve iPad'de bakiye yükleme adımları."),
+        ("Spotify Çalma Listesi Kapakları ve Ses Kalitesi Ayarları", "Dijital Abonelik", "Çok yüksek kalite akış ve çevrimdışı indirme."),
+        ("Discord Profil Özelleştirme: Hareketli Avatar ve Bannerlar", "Dijital Abonelik", "Nitro ile profilinize özel efektler ekleyin."),
+        ("EA Play Üyeliği ile FIFA / FC 25 Erken Erişim ve %10 İndirim", "Oyun Rehberi", "EA oyunlarında ek avantajlar ve indirimler."),
+        ("Minecraft Sunucu Kurma ve Arkadaşlarla Oynama Rehberi", "Oyun Rehberi", "Realms ve özel sunucu kurulum ipuçları."),
+        ("Razer Gold Cüzdan Güvenliği ve PIN Koruma İpuçları", "Güvenlik", "Kodlarınızı tek kullanımlık şifrelerle koruyun."),
+        ("Steam Guard Mobil Kimlik Doğrulayıcı Taşıma Rehberi", "Güvenlik", "Telefon değiştirdiğinizde Steam hesabınızı kaybetmeyin."),
+        ("Valorant Hesap Kurtarma ve E-posta Doğrulama Adımları", "Güvenlik", "Riot hesabınızı güvenceye alma yöntemleri."),
+        ("FAST ve Havale ile 7/24 Güvenli Bakiye Yükleme Nasıl Yapılır?", "Güvenlik", "Transfer açıklama kodu ile saniyeler içinde bakiye onayı."),
+        ("VIP Üyelik Seviyeleri ve İndirim Oranları Nasıl Çalışır?", "Güvenlik", "Silver, Gold ve Elmas VIP avantajlarıyla her alışverişte kâr edin."),
+        ("Google Play Ebeveyn Denetimi ve Harcama Limiti Koyma", "Dijital Abonelik", "Çocukların cihazlarında güvenli uygulama kontrolü."),
+        ("Netflix 4K Ultra HD İzleme İçin İnternet Hızı ve Cihaz Ayarları", "Dijital Abonelik", "En yüksek görüntü kalitesi için gereken ayarlar."),
+        ("ChatGPT ile Etkili CV Hazırlama ve Mülakat Simülasyonu", "Yapay Zeka", "İş başvurularında yapay zekadan profesyonel destek alın."),
+        ("Dijital Lisans ve EPIN Mağazası Kurmak İsteyenler İçin İpuçları", "Yazılım", "Otomatik stok ve tedarikçi API entegrasyonunun önemi."),
+    ]
+    for j, (etitle, ecat, esum) in enumerate(extra_seo, 1):
+        eslug = f"ozel-rehber-{j}-" + "".join(
+            c for c in etitle.lower().translate(str.maketrans("çğıöşü ", "cgiosu-")) if c.isalnum() or c == "-"
+        )[:45].strip("-")
+        ecover = f"/static/images/blog/c{((j + 7) % 24) + 1}.svg"
+        ebody = (
+            f"{etitle}\n\n{esum}\n\n"
+            f"Bu kapsamlı rehberde {etitle.split(':')[0]} konusundaki tüm güncel detayları, "
+            f"dikkat edilmesi gereken güvenlik adımlarını ve en uygun fiyatlı çözüm yollarını bulabilirsiniz.\n\n"
+            f"• 7/24 Otomatik Teslimat: NexaPin üzerinden sipariş verdiğinizde kodlarınız anında hesabınıza ulaşır.\n"
+            f"• Güvenli Ödeme: FAST/Havale, Shopier veya kayıtlı kartınızla komisyonsuz veya düşük maliyetle bakiye yükleyebilirsiniz.\n"
+            f"• Canlı Destek: Takıldığınız her noktada Destek Merkezi üzerinden ekibimize ulaşabilirsiniz."
+        )
+        cur.execute(
+            """
+            INSERT OR IGNORE INTO blog_posts (title, slug, summary, content, cover_image, category, is_published, views, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?)
+            """,
+            (etitle, eslug, esum, ebody, ecover, ecat, 35 + (j * 7) % 210, now),
+        )
+
+    # Ensure every existing post in DB gets a varied distinct cover from c1..c24
+    all_ids = [r[0] for r in cur.execute("SELECT id FROM blog_posts ORDER BY id ASC").fetchall()]
+    for n, pid in enumerate(all_ids, 1):
+        cur.execute(
+            "UPDATE blog_posts SET cover_image = ? WHERE id = ?",
+            (f"/static/images/blog/c{((n - 1) % 24) + 1}.svg", pid),
+        )
 
     conn.commit()
     conn.close()

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+  <defs>
+    <linearGradient id="bg12" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2e1065"/>
+      <stop offset="100%" stop-color="#050811"/>
+    </linearGradient>
+    <radialGradient id="gl12" cx="64%" cy="57%" r="65%">
+      <stop offset="0%" stop-color="#a855f7" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#a855f7" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#bg12)"/>
+  <rect width="800" height="450" fill="url(#gl12)"/>
+  <circle cx="310" cy="294" r="156" fill="#a855f7" fill-opacity="0.14"/>
+  <rect x="568" y="124" width="140" height="140" rx="28" fill="#a855f7" fill-opacity="0.12" transform="rotate(144 580 140)"/>
+  <rect x="52" y="52" width="180" height="32" rx="16" fill="#a855f7" fill-opacity="0.25" stroke="#a855f7" stroke-opacity="0.7"/>
+  <text x="142" y="73" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">V-Bucks</text>
+  <text x="54" y="235" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="48" font-weight="800" fill="#ffffff">FORTNİTE & EPIC</text>
+  <rect x="54" y="268" width="110" height="5" rx="2.5" fill="#a855f7"/>
+  <text x="54" y="395" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="15" font-weight="600" fill="#94a3b8">NexaPin Blog #12 • Güncel Rehber</text>
+</svg>

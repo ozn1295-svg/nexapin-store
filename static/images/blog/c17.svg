@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+  <defs>
+    <linearGradient id="bg17" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1a2e05"/>
+      <stop offset="100%" stop-color="#050811"/>
+    </linearGradient>
+    <radialGradient id="gl17" cx="49%" cy="62%" r="65%">
+      <stop offset="0%" stop-color="#84cc16" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#84cc16" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#bg17)"/>
+  <rect width="800" height="450" fill="url(#gl17)"/>
+  <circle cx="585" cy="229" r="131" fill="#84cc16" fill-opacity="0.14"/>
+  <rect x="523" y="89" width="140" height="140" rx="28" fill="#84cc16" fill-opacity="0.12" transform="rotate(204 580 140)"/>
+  <rect x="52" y="52" width="180" height="32" rx="16" fill="#84cc16" fill-opacity="0.25" stroke="#84cc16" stroke-opacity="0.7"/>
+  <text x="142" y="73" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">Robux İpuçları</text>
+  <text x="54" y="235" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="48" font-weight="800" fill="#ffffff">ROBLOX</text>
+  <rect x="54" y="268" width="110" height="5" rx="2.5" fill="#84cc16"/>
+  <text x="54" y="395" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="15" font-weight="600" fill="#94a3b8">NexaPin Blog #17 • Güncel Rehber</text>
+</svg>
