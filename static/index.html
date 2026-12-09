@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NexaPin — Dijital Ürün, EPIN &amp; Lisans Mağazası</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; background: #070b14; color: #f8fafc; background-image: radial-gradient(circle at 15% 10%, rgba(139, 92, 246, 0.08), transparent 35%), radial-gradient(circle at 85% 30%, rgba(6, 182, 212, 0.07), transparent 35%); }
+    .glass { background: rgba(17, 24, 39, 0.72); backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,0.08); }
+    .card-hover { transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease; }
+    .card-hover:hover { transform: translateY(-4px); border-color: rgba(139, 92, 246, 0.5); box-shadow: 0 12px 30px -10px rgba(139, 92, 246, 0.25); }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 space-y-12">
+    <!-- Hero -->
+    <div class="relative overflow-hidden rounded-3xl glass p-6 sm:p-10 border border-white/10">
+      <div class="absolute -right-20 -top-20 w-72 h-72 bg-violet-600/25 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="absolute -left-20 -bottom-20 w-72 h-72 bg-cyan-500/20 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="relative z-10 grid md:grid-cols-3 gap-8 items-center">
+        <div class="md:col-span-2">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-semibold mb-4">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            7/24 Otomatik Stoktan Anında Teslimat
+          </div>
+          <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight mb-4">
+            Dijital Kodlar &amp; Lisanslar <span class="text-transparent bg-clip-text bg-gradient-to-r from-violet-400 to-cyan-400">Saniyeler İçinde</span> Hesabında.
+          </h1>
+          <p id="heroTagline" class="text-slate-300 text-sm sm:text-base max-w-2xl mb-6">
+            Valorant VP, Steam cüzdan kodları, ChatGPT Plus, Canva Pro ve orijinal yazılım lisanslarını en uygun fiyatlarla güvenle satın alın.
+          </p>
+          <div class="flex flex-wrap gap-3">
+            <button onclick="document.getElementById('productsSection').scrollIntoView({behavior:'smooth'})" class="px-5 py-3 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 font-semibold text-sm shadow-lg shadow-violet-600/25 transition flex items-center gap-2">
+              <i data-lucide="shopping-bag" class="w-4 h-4"></i> Ürünleri Keşfet
+            </button>
+            <a href="/cuzdan" class="px-5 py-3 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-white/10 font-semibold text-sm transition flex items-center gap-2">
+              <i data-lucide="credit-card" class="w-4 h-4 text-cyan-400"></i> Hızlı Bakiye Yükle
+            </a>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div class="p-4 rounded-2xl bg-slate-900/70 border border-white/10">
+            <div class="text-2xl font-extrabold text-white" id="statOrders">1,240+</div>
+            <div class="text-xs text-slate-400 mt-1">Tamamlanan Sipariş</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-900/70 border border-white/10">
+            <div class="text-2xl font-extrabold text-emerald-400" id="statRate">%99.8</div>
+            <div class="text-xs text-slate-400 mt-1">Anında Teslimat</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-900/70 border border-white/10 col-span-2 flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-violet-500/20 flex items-center justify-center text-violet-300">
+              <i data-lucide="shield-check" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <div class="text-sm font-bold text-white">256-Bit Güvenli Altyapı</div>
+              <div class="text-xs text-slate-400">Kupon: <span class="text-amber-300 font-semibold">NEXA15</span> (%15 İndirim)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Trust / Why NexaPin Strip -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="glass rounded-2xl p-4 border border-white/10 flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0"><i data-lucide="zap" class="w-5 h-5"></i></div>
+        <div><div class="text-sm font-bold text-white">Anında Teslimat</div><div class="text-[11px] text-slate-400">7/24 otomatik stok sistemi</div></div>
+      </div>
+      <div class="glass rounded-2xl p-4 border border-white/10 flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-violet-500/15 text-violet-400 flex items-center justify-center shrink-0"><i data-lucide="badge-percent" class="w-5 h-5"></i></div>
+        <div><div class="text-sm font-bold text-white">En Uygun Fiyat</div><div class="text-[11px] text-slate-400">Minimum kâr, maksimum avantaj</div></div>
+      </div>
+      <div class="glass rounded-2xl p-4 border border-white/10 flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-cyan-500/15 text-cyan-400 flex items-center justify-center shrink-0"><i data-lucide="shield-check" class="w-5 h-5"></i></div>
+        <div><div class="text-sm font-bold text-white">%100 Orijinal Kod</div><div class="text-[11px] text-slate-400">Garantili resmi lisanslar</div></div>
+      </div>
+      <div class="glass rounded-2xl p-4 border border-white/10 flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center shrink-0"><i data-lucide="headphones" class="w-5 h-5"></i></div>
+        <div><div class="text-sm font-bold text-white">Hızlı Destek</div><div class="text-[11px] text-slate-400">Sipariş sonrası anında yardım</div></div>
+      </div>
+    </div>
+
+    <!-- Products Section -->
+    <section id="productsSection" class="space-y-6">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div id="categoryBar" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
+        <div class="flex flex-col sm:flex-row gap-2 shrink-0">
+          <div class="relative w-full sm:w-64">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input id="searchInput" type="text" placeholder="Ürün veya lisans ara..."
+              class="w-full bg-slate-900/90 border border-white/10 rounded-xl pl-10 pr-4 py-2 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-violet-500" />
+          </div>
+          <select id="sortSelect" onchange="renderProductCards()" class="bg-slate-900/90 border border-white/10 rounded-xl px-3.5 py-2 text-sm text-slate-200 focus:outline-none focus:border-violet-500">
+            <option value="popular">En Popüler</option>
+            <option value="price_asc">En Düşük Fiyat</option>
+            <option value="price_desc">En Yüksek Fiyat</option>
+            <option value="newest">En Yeni</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    </section>
+
+    <!-- Verified Reviews -->
+    <section class="space-y-5">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-xl font-bold text-white">Müşteri Değerlendirmeleri</h2>
+          <p class="text-xs text-slate-400">Onaylı alışveriş yapan kullanıcılarımızın deneyimleri</p>
+        </div>
+        <span class="text-xs font-semibold text-amber-300 flex items-center gap-1"><i data-lucide="star" class="w-4 h-4 fill-amber-400 text-amber-400"></i> 4.9 / 5.0 Puan</span>
+      </div>
+      <div class="grid md:grid-cols-3 gap-4">
+        <div class="glass rounded-2xl p-5 border border-white/10 space-y-2">
+          <div class="flex items-center justify-between text-xs"><span class="font-bold text-white">Emre K.</span><span class="text-amber-400">★★★★★</span></div>
+          <p class="text-xs text-slate-300 leading-relaxed">"Valorant 1450 VP aldım, ödeme yaptığım saniye kod ekrana geldi. Fiyatlar da piyasaya göre çok uygun."</p>
+          <div class="text-[11px] text-cyan-400">Valorant 1450 VP (TR)</div>
+        </div>
+        <div class="glass rounded-2xl p-5 border border-white/10 space-y-2">
+          <div class="flex items-center justify-between text-xs"><span class="font-bold text-white">Zeynep A.</span><span class="text-amber-400">★★★★★</span></div>
+          <p class="text-xs text-slate-300 leading-relaxed">"Canva Pro ve ChatGPT Plus aldım, ikisi de sorunsuz aktif oldu. VIP indirimi de tanımlanmış, harika."</p>
+          <div class="text-[11px] text-cyan-400">ChatGPT Plus 1 Aylık Özel Hesap</div>
+        </div>
+        <div class="glass rounded-2xl p-5 border border-white/10 space-y-2">
+          <div class="flex items-center justify-between text-xs"><span class="font-bold text-white">Burak T.</span><span class="text-amber-400">★★★★★</span></div>
+          <p class="text-xs text-slate-300 leading-relaxed">"Windows 11 Pro key tek seferde Microsoft'tan doğrulandı. Destek ekibi de çok hızlı yanıt veriyor."</p>
+          <div class="text-[11px] text-cyan-400">Windows 11 Pro Retail Lisans Key</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Latest Blog Guides -->
+    <section class="space-y-5">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-xl font-bold text-white">Son Rehberler &amp; Blog</h2>
+          <p class="text-xs text-slate-400">Kod aktivasyonları ve dijital ipuçları</p>
+        </div>
+        <a href="/blog" class="text-xs font-semibold text-violet-400 hover:text-violet-300">Tüm Yazılar →</a>
+      </div>
+      <div id="homeBlogGrid" class="grid md:grid-cols-3 gap-6"></div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+  <script>
+    let activeCategory = 'all';
+    let searchQuery = '';
+    let productsCache = [];
+
+    function renderCategories() {
+      const cats = NexaApp.config?.categories || [];
+      const bar = document.getElementById('categoryBar');
+      const allBtn = `<button onclick="selectCategory('all')" class="px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition ${activeCategory === 'all' ? 'bg-violet-600 text-white shadow-lg shadow-violet-600/25' : 'bg-slate-900/80 text-slate-300 hover:bg-slate-800 border border-white/10'}">Tümü</button>`;
+      const btns = cats.map(c =>
+        `<button onclick="selectCategory('${c.slug}')" class="px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition flex items-center gap-1.5 ${activeCategory === c.slug ? 'bg-violet-600 text-white shadow-lg shadow-violet-600/25' : 'bg-slate-900/80 text-slate-300 hover:bg-slate-800 border border-white/10'}">
+          <i data-lucide="${c.icon}" class="w-4 h-4"></i> ${c.name}
+        </button>`
+      ).join('');
+      bar.innerHTML = allBtn + btns;
+      lucide.createIcons();
+    }
+
+    async function selectCategory(slug) {
+      activeCategory = slug;
+      renderCategories();
+      await loadProducts();
+    }
+
+    async function loadProducts() {
+      const params = new URLSearchParams();
+      if (activeCategory !== 'all') params.set('category', activeCategory);
+      if (searchQuery) params.set('q', searchQuery);
+      const data = await api('/api/products?' + params.toString());
+      productsCache = data.products;
+      renderProductCards();
+    }
+
+    function renderProductCards() {
+      const sortBy = document.getElementById('sortSelect').value;
+      const list = [...productsCache];
+      if (sortBy === 'price_asc') list.sort((a, b) => a.price - b.price);
+      else if (sortBy === 'price_desc') list.sort((a, b) => b.price - a.price);
+      else if (sortBy === 'newest') list.sort((a, b) => b.id - a.id);
+
+      const grid = document.getElementById('productsGrid');
+      if (!list.length) {
+        grid.innerHTML = `<div class="col-span-full text-center py-16 text-slate-400">Aramanıza uygun ürün bulunamadı.</div>`;
+        return;
+      }
+      grid.innerHTML = list.map(p => {
+        const outOfStock = p.stock_count <= 0;
+        const discPct = p.old_price && p.old_price > p.price ? Math.round((1 - p.price / p.old_price) * 100) : 0;
+        return `
+        <div class="glass rounded-2xl overflow-hidden border border-white/10 card-hover flex flex-col">
+          <a href="/urun/${p.slug}" class="relative h-44 bg-slate-900 overflow-hidden block">
+            <img src="${p.image_url}" alt="${p.title}" class="w-full h-full object-cover opacity-85 hover:scale-105 transition duration-300" />
+            <div class="absolute inset-0 bg-gradient-to-t from-[#0d1322] via-transparent to-transparent"></div>
+            <div class="absolute top-3 left-3 flex items-center gap-1.5">
+              ${p.badge ? `<span class="px-2.5 py-1 rounded-lg bg-violet-600/90 text-white text-[11px] font-bold tracking-wide">${p.badge}</span>` : ''}
+              ${discPct > 0 ? `<span class="px-2 py-1 rounded-lg bg-rose-600/90 text-white text-[11px] font-bold">-%${discPct}</span>` : ''}
+            </div>
+            <span class="absolute top-3 right-3 px-2.5 py-1 rounded-lg text-[11px] font-semibold ${outOfStock ? 'bg-rose-500/80 text-white' : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'}">
+              ${outOfStock ? 'Stok Tükendi' : `Stok: ${p.stock_count}`}
+            </span>
+          </a>
+          <div class="p-5 flex-1 flex flex-col">
+            <div class="text-xs text-cyan-400 font-semibold mb-1">${p.category_name}</div>
+            <a href="/urun/${p.slug}" class="text-lg font-bold text-white hover:text-violet-300 transition mb-2">${p.title}</a>
+            <p class="text-xs text-slate-400 line-clamp-2 mb-4 flex-1">${p.description}</p>
+            <div class="flex items-end justify-between pt-3 border-t border-white/10 gap-2">
+              <div>
+                ${p.old_price ? `<div class="text-xs text-slate-500 line-through">${p.old_price.toFixed(2)} ₺</div>` : ''}
+                <div class="text-xl font-extrabold text-white">${p.price.toFixed(2)} ₺</div>
+              </div>
+              <div class="flex items-center gap-2">
+                <a href="/urun/${p.slug}" class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-white/10">İncele</a>
+                <button ${outOfStock ? 'disabled' : ''} onclick="quickAdd(${p.id})"
+                  class="px-3.5 py-2.5 rounded-xl font-semibold text-xs flex items-center gap-1 transition ${outOfStock ? 'bg-slate-800 text-slate-500 cursor-not-allowed' : 'bg-violet-600 hover:bg-violet-500 text-white shadow-lg shadow-violet-600/20'}">
+                  <i data-lucide="plus" class="w-4 h-4"></i> Ekle
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>`;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function quickAdd(pid) {
+      const p = productsCache.find(x => x.id === pid);
+      if (p) addToCart(p, 1);
+    }
+
+    async function loadHomeBlog() {
+      try {
+        const data = await api('/api/blog');
+        document.getElementById('homeBlogGrid').innerHTML = data.posts.slice(0, 3).map(b => `
+          <a href="/blog/${b.slug}" class="glass rounded-2xl overflow-hidden border border-white/10 card-hover flex flex-col">
+            <img src="${b.cover_image}" alt="${b.title}" class="h-36 w-full object-cover opacity-85" />
+            <div class="p-4 space-y-1.5">
+              <div class="text-[11px] font-semibold text-violet-400">${b.category}</div>
+              <div class="text-sm font-bold text-white line-clamp-2">${b.title}</div>
+              <div class="text-xs text-slate-400 line-clamp-2">${b.summary}</div>
+            </div>
+          </a>
+        `).join('');
+      } catch (e) {}
+    }
+
+    let searchTimer;
+    document.getElementById('searchInput').addEventListener('input', e => {
+      clearTimeout(searchTimer);
+      searchQuery = e.target.value;
+      searchTimer = setTimeout(loadProducts, 250);
+    });
+
+    bootApp(async () => {
+      if (NexaApp.config) {
+        document.getElementById('heroTagline').textContent = NexaApp.config.settings.site_tagline || '';
+        document.getElementById('statOrders').textContent = NexaApp.config.stats.total_orders.toLocaleString('tr-TR') + '+';
+        document.getElementById('statRate').textContent = NexaApp.config.stats.instant_rate;
+        renderCategories();
+      }
+      await Promise.all([loadProducts(), loadHomeBlog()]);
+    });
+  </script>
+</body>
+</html>

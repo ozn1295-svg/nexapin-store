@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Siparişlerim &amp; Kodlarım — NexaPin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; background: #070b14; color: #f8fafc; }
+    .glass { background: rgba(17, 24, 39, 0.72); backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,0.08); }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8">
+    <div class="flex items-center justify-between mb-6">
+      <div>
+        <h1 class="text-2xl font-bold text-white">Siparişlerim &amp; Teslim Edilen Kodlar</h1>
+        <p class="text-sm text-slate-400">Satın aldığınız tüm dijital ürünler ve lisans anahtarları burada saklanır.</p>
+      </div>
+      <a href="/" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-medium border border-white/10">Mağazaya Dön</a>
+    </div>
+    <div id="ordersList" class="space-y-4"></div>
+  </main>
+
+  <script src="/static/app.js"></script>
+  <script>
+    bootApp(async () => {
+      const list = document.getElementById('ordersList');
+      if (!NexaApp.user) {
+        list.innerHTML = `<div class="glass rounded-2xl p-10 text-center space-y-4">
+          <div class="text-slate-300">Siparişlerinizi görüntülemek için giriş yapmalısınız.</div>
+          <button onclick="openAuthModal('login')" class="px-5 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-sm font-semibold text-white">Giriş Yap</button>
+        </div>`;
+        return;
+      }
+      const data = await api('/api/orders/my');
+      if (!data.orders.length) {
+        list.innerHTML = `<div class="glass rounded-2xl p-8 text-center text-slate-400">Henüz siparişiniz bulunmuyor.</div>`;
+        return;
+      }
+      list.innerHTML = data.orders.map(o => `
+        <div class="glass rounded-2xl p-5 border border-white/10">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-white/10 mb-3">
+            <div>
+              <span class="font-mono font-bold text-violet-300">${o.order_code}</span>
+              <span class="text-xs text-slate-400 ml-2">${o.created_at}</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-semibold">Teslim Edildi</span>
+              <span class="font-bold text-white">${o.total_amount.toFixed(2)} ₺</span>
+            </div>
+          </div>
+          <div class="space-y-3">
+            ${o.items.map(it => `
+              <div>
+                <div class="text-sm font-semibold text-white mb-1.5">${it.product_title} × ${it.quantity}</div>
+                <div class="grid sm:grid-cols-2 gap-2">
+                  ${it.delivered_keys.map(k => `
+                    <div class="flex items-center justify-between gap-2 bg-slate-900/90 px-3 py-2 rounded-xl border border-white/5">
+                      <code class="text-xs text-emerald-300 font-mono truncate">${k}</code>
+                      <button onclick="copyText('${k.replace(/'/g, "\\'")}')" class="text-xs px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 shrink-0">Kopyala</button>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+    });
+  </script>
+</body>
+</html>

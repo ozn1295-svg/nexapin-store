@@ -1,0 +1,1480 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NexaPin — Yönetici Kontrol Paneli</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; background: #070b14; color: #f8fafc; }
+    .glass { background: rgba(17, 24, 39, 0.78); backdrop-filter: blur(14px); border: 1px solid rgba(255,255,255,0.08); }
+  </style>
+</head>
+<body class="min-h-screen flex">
+
+  <!-- ADMIN LOGIN SCREEN (Shown when not authenticated as admin/staff) -->
+  <div id="adminLoginScreen" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#070b14]">
+    <div class="w-full max-w-md glass rounded-3xl p-8 border border-white/15 space-y-5">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-500 to-violet-600 flex items-center justify-center">
+          <i data-lucide="shield" class="w-6 h-6 text-white"></i>
+        </div>
+        <div>
+          <h2 class="text-xl font-extrabold text-white">Yönetici Paneli Girişi</h2>
+          <p class="text-xs text-slate-400">Devam etmek için yetkili yönetici şifrenizi girin.</p>
+        </div>
+      </div>
+
+      <form onsubmit="submitAdminLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Kullanıcı Adı veya E-posta</label>
+          <input id="admLoginUser" type="text" required class="w-full bg-slate-900 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Yönetici Şifresi</label>
+          <input id="admLoginPass" type="password" required class="w-full bg-slate-900 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white" />
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-violet-600 to-amber-600 hover:from-violet-500 hover:to-amber-500 font-bold text-sm text-white">Yönetim Paneline Gir</button>
+      </form>
+      <div class="text-center">
+        <a href="/" class="text-xs text-slate-400 hover:text-white">← Mağazaya Dön</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sidebar -->
+  <aside class="w-64 shrink-0 bg-[#0b1120] border-r border-white/10 p-5 flex flex-col justify-between hidden md:flex">
+    <div>
+      <div class="flex items-center gap-2.5 mb-8">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-500 to-violet-600 flex items-center justify-center">
+          <i data-lucide="shield" class="w-5 h-5 text-white"></i>
+        </div>
+        <div>
+          <div class="font-extrabold text-white leading-none">NexaPin</div>
+          <div class="text-[11px] text-amber-400 font-semibold mt-0.5">Admin Panel v1.0</div>
+        </div>
+      </div>
+
+      <nav class="space-y-1 text-sm" id="sidebarNav">
+        <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-violet-600 text-white font-semibold">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Genel Bakış
+        </button>
+        <button onclick="switchTab('finance')" data-tab="finance" class="nav-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-slate-300 hover:bg-slate-800/80">
+          <i data-lucide="trending-up" class="w-4 h-4 text-emerald-400"></i> Kâr / Zarar &amp; Finans
+        </button>
+        <button onclick="switchTab('products')" data-tab="products" class="nav-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-slate-300 hover:bg-slate-800/80">
+          <i data-lucide="package" class="w-4 h-4"></i> Ürünler &amp; Stok
+        </button>
+        <button onclick="switchTab('orders')" data-tab="orders" class="nav-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-slate-300 hover:bg-slate-800/80">
+          <i data-lucide="shopping-bag" class="w-4 h-4"></i> Siparişler
+        </button>
+        <button onclick="switchTab('deposits')" data-tab="deposits" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-slate-300 hover:bg-slate-800/80">
+          <span class="flex items-center gap-2.5"><i data-lucide="landmark" class="w-4 h-4"></i> Ödemeler</span>
+          <span id="badgeDeposits" class="hidden px-2 py-0.5 text-[10px] font-bold rounded-full bg-amber-500 text-black">0</span>
+        </button>
+        <button onclick="switchTab('users')" data-tab="users" class="nav-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-slate-300 hover:bg-slate-800/80">
+          <i data-lucide="users" class="w-4 h-4"></i> Kayıtlı Üyeler &amp; Roller
+        </button>
+        <button onclick="switchTab('panels')" data-tab="panels" class="nav-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-slate-300 hover:bg-slate-800/80">
+          <i data-lucide="user-cog" class="w-4 h-4 text-amber-400"></i> Yetkili &amp; Alt Paneller
+        </button>
+        <button onclick="switchTab('logs')" data-tab="logs" class="nav-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-slate-300 hover:bg-slate-800/80">
+          <i data-lucide="scroll-text" class="w-4 h-4 text-cyan-400"></i> Sistem Logları
+        </button>
+        <button onclick="switchTab('coupons')" data-tab="coupons" class="nav-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-slate-300 hover:bg-slate-800/80">
+          <i data-lucide="ticket-percent" class="w-4 h-4"></i> Kupon &amp; Kategori
+        </button>
+        <button onclick="switchTab('blog')" data-tab="blog" class="nav-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-slate-300 hover:bg-slate-800/80">
+          <i data-lucide="newspaper" class="w-4 h-4"></i> Blog Yönetimi
+        </button>
+        <button onclick="switchTab('tickets')" data-tab="tickets" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-slate-300 hover:bg-slate-800/80">
+          <span class="flex items-center gap-2.5"><i data-lucide="life-buoy" class="w-4 h-4"></i> Destek</span>
+          <span id="badgeTickets" class="hidden px-2 py-0.5 text-[10px] font-bold rounded-full bg-rose-500 text-white">0</span>
+        </button>
+        <button onclick="switchTab('settings')" data-tab="settings" class="nav-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-slate-300 hover:bg-slate-800/80">
+          <i data-lucide="settings" class="w-4 h-4"></i> Site Ayarları
+        </button>
+        <button onclick="switchTab('integrations')" data-tab="integrations" class="nav-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-slate-300 hover:bg-slate-800/80">
+          <i data-lucide="plug" class="w-4 h-4"></i> Entegrasyonlar (API)
+        </button>
+      </nav>
+    </div>
+
+    <div class="pt-4 border-t border-white/10 space-y-2">
+      <a href="/" class="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white">
+        <i data-lucide="external-link" class="w-4 h-4"></i> Mağazayı Görüntüle
+      </a>
+      <button onclick="adminLogout()" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-xs font-semibold text-rose-300">
+        <i data-lucide="log-out" class="w-4 h-4"></i> Yönetici Çıkışı
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="flex-1 flex flex-col min-w-0">
+    <!-- Top Bar (Mobile + Admin Info) -->
+    <header class="h-16 glass border-b border-white/10 px-6 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <select onchange="switchTab(this.value)" class="md:hidden bg-slate-900 border border-white/10 rounded-xl px-3 py-1.5 text-sm">
+          <option value="dashboard">Genel Bakış</option>
+          <option value="finance">Kâr / Zarar &amp; Finans</option>
+          <option value="products">Ürünler &amp; Stok</option>
+          <option value="orders">Siparişler</option>
+          <option value="deposits">Ödemeler</option>
+          <option value="users">Kayıtlı Üyeler &amp; Roller</option>
+          <option value="panels">Yetkili &amp; Alt Paneller</option>
+          <option value="logs">Sistem Logları</option>
+          <option value="coupons">Kupon &amp; Kategori</option>
+          <option value="blog">Blog Yönetimi</option>
+          <option value="tickets">Destek</option>
+          <option value="settings">Site Ayarları</option>
+          <option value="integrations">Entegrasyonlar (API)</option>
+        </select>
+        <h1 id="pageTitle" class="text-lg font-bold text-white hidden md:block">Genel Bakış</h1>
+      </div>
+      <div class="flex items-center gap-3">
+        <span id="adminUserLabel" class="text-xs text-slate-300 font-medium"></span>
+        <a href="/" class="md:hidden text-xs px-3 py-1.5 rounded-lg bg-slate-800">Mağaza</a>
+      </div>
+    </header>
+
+    <main class="flex-1 p-6 overflow-y-auto space-y-6">
+
+      <!-- DASHBOARD TAB -->
+      <div id="tab-dashboard" class="space-y-6">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4" id="kpiGrid"></div>
+
+        <div class="grid lg:grid-cols-3 gap-6">
+          <div class="lg:col-span-2 glass rounded-2xl p-5 border border-white/10">
+            <h3 class="font-bold text-white mb-4">En Çok Satan Ürünler</h3>
+            <canvas id="topProductsChart" height="120"></canvas>
+          </div>
+          <div class="glass rounded-2xl p-5 border border-white/10">
+            <h3 class="font-bold text-white mb-4 flex items-center gap-2">
+              <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-400"></i> Düşük Stok Uyarıları
+            </h3>
+            <div id="lowStockList" class="space-y-2.5 text-sm"></div>
+          </div>
+        </div>
+
+        <div class="grid lg:grid-cols-2 gap-6">
+          <div class="glass rounded-2xl p-5 border border-white/10">
+            <h3 class="font-bold text-white mb-4">Son Siparişler</h3>
+            <div id="recentOrdersBox" class="overflow-x-auto"></div>
+          </div>
+          <div class="glass rounded-2xl p-5 border border-white/10">
+            <h3 class="font-bold text-white mb-4">Son Kayıt Olan Üyeler</h3>
+            <div id="recentUsersBox" class="overflow-x-auto"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FINANCE / P&L TAB -->
+      <div id="tab-finance" class="hidden space-y-6">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4" id="financeKpis"></div>
+
+        <div class="grid lg:grid-cols-3 gap-6">
+          <div class="lg:col-span-2 glass rounded-2xl p-5 border border-white/10">
+            <h3 class="font-bold text-white mb-4">Gelir, Çıktı ve Net Kâr/Zarar Özeti</h3>
+            <canvas id="financeChart" height="110"></canvas>
+          </div>
+          <div class="glass rounded-2xl p-5 border border-white/10">
+            <h3 class="font-bold text-white mb-3">Yeni Gider (Çıktı) Ekle</h3>
+            <form onsubmit="addExpense(event)" class="space-y-3">
+              <input id="expTitle" type="text" required placeholder="Gider Adı (örn: Sunucu, Reklam)" class="w-full bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white" />
+              <div class="grid grid-cols-2 gap-2">
+                <select id="expCat" class="bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white">
+                  <option value="Sunucu / Hosting">Sunucu / Hosting</option>
+                  <option value="Reklam & Pazarlama">Reklam &amp; Pazarlama</option>
+                  <option value="Stok Alımı">Stok Alımı</option>
+                  <option value="POS Komisyonu">POS Komisyonu</option>
+                  <option value="Diğer">Diğer</option>
+                </select>
+                <input id="expAmount" type="number" step="0.01" min="1" required placeholder="Tutar (₺)" class="bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white" />
+              </div>
+              <input id="expNote" type="text" placeholder="Not (opsiyonel)" class="w-full bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white" />
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-xs font-semibold text-white">Gideri Kaydet</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="glass rounded-2xl p-5 border border-violet-500/20 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+          <div>
+            <h3 class="font-bold text-white text-sm">Otomatik Çıktı &amp; Maksimum Kâr Tavanı Kuralları</h3>
+            <p class="text-xs text-slate-400 mt-0.5">Her siparişte POS/işlem çıktısı otomatik düşülür ve ürün fiyatları belirlediğiniz kâr tavanını aşmaz.</p>
+          </div>
+          <form onsubmit="saveFinanceRules(event)" class="flex flex-wrap items-end gap-3">
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Maks. Kâr Tavanı (%)</label>
+              <input id="ruleMaxProfit" type="number" step="1" min="1" max="100" value="30" class="w-28 bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Oto. POS Çıktısı (%)</label>
+              <input id="rulePosFee" type="number" step="0.1" min="0" max="20" value="2.5" class="w-28 bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white" />
+            </div>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-xs font-semibold text-white">Kuralları Uygula &amp; Fiyatları Ayarla</button>
+          </form>
+        </div>
+
+        <div class="glass rounded-2xl p-5 border border-white/10 overflow-x-auto">
+          <h3 class="font-bold text-white mb-3">Ürün Bazlı Kâr Yüzdesi (%) &amp; Maliyet Tablosu</h3>
+          <div id="financeProductsTable"></div>
+        </div>
+
+        <div class="glass rounded-2xl p-5 border border-violet-500/20 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+          <div>
+            <h3 class="font-bold text-white text-sm">Otomatik Çıktı &amp; Maksimum Kâr Tavanı Kuralları</h3>
+            <p class="text-xs text-slate-400 mt-0.5">Her siparişte POS/işlem çıktısı otomatik düşülür ve ürün fiyatları belirlediğiniz kâr tavanını aşmaz.</p>
+          </div>
+          <form onsubmit="saveFinanceRules(event)" class="flex flex-wrap items-end gap-3">
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Maks. Kâr Tavanı (%)</label>
+              <input id="ruleMaxProfit" type="number" step="1" min="1" max="100" value="30" class="w-28 bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Oto. POS Çıktısı (%)</label>
+              <input id="rulePosFee" type="number" step="0.1" min="0" max="20" value="2.5" class="w-28 bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white" />
+            </div>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-xs font-semibold text-white">Kuralları Uygula &amp; Fiyatları Ayarla</button>
+          </form>
+        </div>
+
+        <div class="glass rounded-2xl p-5 border border-white/10 overflow-x-auto">
+          <h3 class="font-bold text-white mb-3">Kayıtlı İşletme Giderleri (Çıktılar)</h3>
+          <div id="financeExpensesTable"></div>
+        </div>
+      </div>
+
+      <!-- PRODUCTS TAB -->
+      <div id="tab-products" class="hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h2 class="text-xl font-bold text-white">Ürün &amp; Otomatik Stok Yönetimi</h2>
+          <div class="flex items-center gap-2">
+            <button onclick="document.getElementById('aiProductBar').classList.toggle('hidden')" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-600 to-violet-600 hover:from-cyan-500 hover:to-violet-500 text-sm font-semibold text-white flex items-center gap-2 shadow-lg shadow-violet-600/20">
+              <i data-lucide="sparkles" class="w-4 h-4"></i> Yapay Zeka ile Ürün Ekle
+            </button>
+            <button onclick="openProductModal()" class="px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-sm font-semibold text-white flex items-center gap-2">
+              <i data-lucide="plus" class="w-4 h-4"></i> Yeni Ürün Ekle
+            </button>
+          </div>
+        </div>
+
+        <!-- AI Product Assistant Bar -->
+        <div id="aiProductBar" class="glass rounded-2xl p-5 border border-cyan-500/30 space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <i data-lucide="sparkles" class="w-4 h-4 text-cyan-400"></i>
+              <h3 class="font-bold text-white text-sm">Yapay Zeka Ürün Oluşturucu</h3>
+            </div>
+            <span class="text-[11px] text-emerald-300">Otomatik kategori, açıklama, görsel ve maks. %30 kâr hesaplar</span>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="aiPromptInput" type="text" placeholder="Örn: PUBG Mobile 660 UC alış 190 TL  veya  Netflix UHD 1 Ay 95 TL"
+              class="flex-1 bg-slate-900 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-400" />
+            <button type="button" onclick="runAiProduct(false)" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white border border-white/10 whitespace-nowrap">Forma Doldur</button>
+            <button type="button" onclick="runAiProduct(true)" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-cyan-600 hover:from-emerald-500 hover:to-cyan-500 text-xs font-bold text-white whitespace-nowrap">✨ Tek Tıkla Oluştur &amp; Yayınla</button>
+          </div>
+        </div>
+
+        <div id="adminProductsTable" class="glass rounded-2xl border border-white/10 overflow-x-auto"></div>
+      </div>
+
+      <!-- ORDERS TAB -->
+      <div id="tab-orders" class="hidden space-y-4">
+        <h2 class="text-xl font-bold text-white">Tüm Siparişler</h2>
+        <div id="adminOrdersList" class="space-y-3"></div>
+      </div>
+
+      <!-- DEPOSITS TAB -->
+      <div id="tab-deposits" class="hidden space-y-4">
+        <h2 class="text-xl font-bold text-white">Bakiye Yükleme &amp; Havale/EFT Talepleri</h2>
+        <div id="adminDepositsList" class="glass rounded-2xl border border-white/10 overflow-x-auto"></div>
+      </div>
+
+      <!-- USERS TAB -->
+      <div id="tab-users" class="hidden space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-xl font-bold text-white">Kayıtlı Üyeler &amp; Yönetici Türleri (Roller)</h2>
+            <p class="text-xs text-slate-400">Siteye kayıt olan tüm üyeleri görün ve Süper Admin / Editör / Destek / Müşteri yetkisi atayın.</p>
+          </div>
+        </div>
+        <div id="adminUsersList" class="glass rounded-2xl border border-white/10 overflow-x-auto"></div>
+      </div>
+
+      <!-- STAFF / SUB-PANELS TAB -->
+      <div id="tab-panels" class="hidden space-y-6">
+        <div class="glass rounded-2xl p-6 border border-amber-500/25">
+          <h2 class="text-lg font-bold text-white mb-1">Yeni Yetkili &amp; Alt Panel Oluştur</h2>
+          <p class="text-xs text-slate-400 mb-4">Ekibiniz için özel isimli bir alt panel açın; kullanıcı adı ve şifresiyle <code class="text-cyan-300">/admin</code> üzerinden kendi paneline giriş yapsın.</p>
+          <form onsubmit="createStaffPanel(event)" class="grid sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            <input id="spTitle" type="text" required placeholder="Panel Adı (Örn: Kasa Paneli)" class="bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white" />
+            <input id="spUser" type="text" required placeholder="Kullanıcı Adı" class="bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white" />
+            <input id="spEmail" type="email" required placeholder="E-posta" class="bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white" />
+            <input id="spPass" type="password" required minlength="6" placeholder="Şifre (min 6)" class="bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white" />
+            <div class="flex gap-2">
+              <select id="spRole" class="flex-1 bg-slate-900 border border-white/10 rounded-xl px-2.5 py-2 text-xs text-white">
+                <option value="editor">Editör (Ürün/Blog)</option>
+                <option value="support">Destek / Ödeme</option>
+                <option value="super_admin">Süper Admin</option>
+              </select>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs shrink-0">Aç</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="glass rounded-2xl p-5 border border-white/10 overflow-x-auto">
+          <h3 class="font-bold text-white mb-3">Aktif Yetkili Panelleri</h3>
+          <div id="staffPanelsList"></div>
+        </div>
+
+        <div class="glass rounded-2xl p-5 border border-white/10 overflow-x-auto">
+          <h3 class="font-bold text-white mb-3">Yetkili Panel Logları</h3>
+          <div id="panelLogsList"></div>
+        </div>
+      </div>
+
+      <!-- LOGS TAB -->
+      <div id="tab-logs" class="hidden space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-bold text-white">Sistem &amp; Güvenlik Logları</h2>
+            <p class="text-xs text-slate-400">Üye kayıtları, giriş denemeleri, siparişler ve yönetici işlemleri anlık kaydedilir.</p>
+          </div>
+          <select id="logActionFilter" onchange="loadAdminLogs()" class="bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white">
+            <option value="all">Tüm İşlemler</option>
+            <option value="YENİ KAYIT">Yeni Kayıtlar</option>
+            <option value="YÖNETİCİ GİRİŞİ">Yönetici Girişleri</option>
+            <option value="GİRİŞ">Müşteri Girişleri</option>
+            <option value="HATALI GİRİŞ">Hatalı Girişler</option>
+            <option value="SİPARİŞ">Siparişler</option>
+            <option value="YETKİ DEĞİŞİMİ">Yetki Değişimleri</option>
+          </select>
+        </div>
+        <div id="adminLogsList" class="glass rounded-2xl border border-white/10 overflow-x-auto"></div>
+      </div>
+
+      <!-- COUPONS & CATEGORIES TAB -->
+      <div id="tab-coupons" class="hidden grid md:grid-cols-2 gap-6">
+        <div class="glass rounded-2xl p-5 border border-white/10 space-y-4">
+          <h3 class="font-bold text-white">İndirim Kuponları</h3>
+          <form onsubmit="createCoupon(event)" class="grid grid-cols-3 gap-2">
+            <input id="cCode" type="text" placeholder="KOD (örn: YAZ20)" required class="bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white uppercase" />
+            <input id="cPct" type="number" min="1" max="90" placeholder="% İndirim" required class="bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white" />
+            <button type="submit" class="rounded-xl bg-violet-600 hover:bg-violet-500 text-xs font-semibold text-white">Ekle</button>
+          </form>
+          <div id="couponsList" class="space-y-2"></div>
+        </div>
+
+        <div class="glass rounded-2xl p-5 border border-white/10 space-y-4">
+          <h3 class="font-bold text-white">Kategoriler</h3>
+          <form onsubmit="createCategory(event)" class="grid grid-cols-3 gap-2">
+            <input id="catName" type="text" placeholder="Kategori Adı" required class="col-span-2 bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white" />
+            <button type="submit" class="rounded-xl bg-cyan-600 hover:bg-cyan-500 text-xs font-semibold text-white">Ekle</button>
+          </form>
+          <div id="categoriesList" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <!-- BLOG TAB -->
+      <div id="tab-blog" class="hidden space-y-6">
+        <div class="glass rounded-2xl p-6 border border-white/10">
+          <h2 class="text-lg font-bold text-white mb-4">Yeni Blog Yazısı Ekle</h2>
+          <form onsubmit="createBlogPost(event)" class="space-y-3">
+            <div class="grid md:grid-cols-3 gap-3">
+              <input id="bTitle" type="text" required placeholder="Yazı Başlığı" class="md:col-span-2 bg-slate-900 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white" />
+              <input id="bCat" type="text" value="Oyun Rehberi" placeholder="Kategori" class="bg-slate-900 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white" />
+            </div>
+            <div class="grid md:grid-cols-2 gap-3 items-center">
+              <input id="bImg" type="text" placeholder="Kapak Görseli URL veya sağdan yükle..." class="w-full bg-slate-900 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white" />
+              <div class="flex items-center gap-3">
+                <label class="cursor-pointer px-4 py-2.5 rounded-xl bg-cyan-600/20 hover:bg-cyan-600/30 border border-cyan-500/30 text-cyan-300 text-xs font-semibold flex items-center gap-2 shrink-0">
+                  <i data-lucide="upload" class="w-4 h-4"></i> Bilgisayardan Resim Yükle
+                  <input type="file" accept="image/*" class="hidden" onchange="uploadImageToField(this, 'bImg', 'bImgPreview')" />
+                </label>
+                <img id="bImgPreview" class="hidden w-12 h-10 rounded-lg object-cover border border-white/10" />
+              </div>
+            </div>
+            <input id="bSummary" type="text" required placeholder="Kısa Özet (1-2 cümle)" class="w-full bg-slate-900 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white" />
+            <textarea id="bContent" rows="4" required placeholder="Yazı içeriğini buraya girin..." class="w-full bg-slate-900 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white"></textarea>
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-sm font-semibold text-white">Yazıyı Yayınla</button>
+          </form>
+        </div>
+
+        <div class="glass rounded-2xl border border-white/10 overflow-x-auto" id="adminBlogList"></div>
+      </div>
+
+      <!-- TICKETS TAB -->
+      <div id="tab-tickets" class="hidden space-y-4">
+        <h2 class="text-xl font-bold text-white">Müşteri Destek Talepleri</h2>
+        <div id="adminTicketsList" class="space-y-4"></div>
+      </div>
+
+      <!-- SETTINGS TAB -->
+      <div id="tab-settings" class="hidden max-w-2xl">
+        <div class="glass rounded-2xl p-6 border border-white/10">
+          <h2 class="text-xl font-bold text-white mb-4">Mağaza Ayarları</h2>
+          <form onsubmit="saveSettings(event)" class="space-y-4" id="settingsForm"></form>
+        </div>
+      </div>
+
+      <!-- INTEGRATIONS TAB -->
+      <div id="tab-integrations" class="hidden max-w-4xl space-y-6">
+        <div>
+          <h2 class="text-xl font-bold text-white">Gerçek API &amp; Ödeme Entegrasyonları</h2>
+          <p class="text-xs text-slate-400 mt-1">Kendi API anahtarlarınızı girdiğiniz anda sistem Test/Demo modundan çıkıp gerçek servislerle çalışmaya başlar.</p>
+        </div>
+        <form onsubmit="saveIntegrations(event)" id="integrationsForm" class="grid md:grid-cols-2 gap-6"></form>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- PRODUCT MODAL -->
+  <div id="productModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div onclick="closeProductModal()" class="absolute inset-0 bg-black/70 backdrop-blur-sm"></div>
+    <div class="relative z-10 w-full max-w-lg glass rounded-2xl p-6 border border-white/15">
+      <h3 class="text-lg font-bold text-white mb-4">Yeni Ürün Ekle</h3>
+      <form onsubmit="saveProduct(event)" class="space-y-3">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Kategori</label>
+            <select id="pCat" class="w-full bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-sm text-white"></select>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Teslimat Tipi</label>
+            <select id="pType" class="w-full bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-sm text-white">
+              <option value="auto">Otomatik Stoktan (EPIN/Key)</option>
+              <option value="supplier">Harici Tedarikçi API</option>
+              <option value="manual">Manuel Teslimat</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Ürün Başlığı</label>
+          <input id="pTitle" type="text" required class="w-full bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-sm text-white" />
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Satış Fiyatı (₺)</label>
+            <input id="pPrice" type="number" step="0.01" required class="w-full bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Alış Maliyeti (₺)</label>
+            <input id="pCostPrice" type="number" step="0.01" value="0" oninput="autoSuggestPrice()" class="w-full bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Eski Fiyat</label>
+            <input id="pOldPrice" type="number" step="0.01" class="w-full bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Rozet</label>
+            <input id="pBadge" type="text" placeholder="Örn: YENİ" class="w-full bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-sm text-white" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Görsel URL veya Yükle</label>
+          <div class="flex gap-2">
+            <input id="pImg" type="text" placeholder="https://... veya yükleyin" class="flex-1 bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-sm text-white" />
+            <label class="cursor-pointer px-3 py-2 rounded-xl bg-cyan-600/20 hover:bg-cyan-600/30 border border-cyan-500/30 text-cyan-300 text-xs font-semibold flex items-center gap-1.5 shrink-0">
+              <i data-lucide="upload" class="w-4 h-4"></i> Yükle
+              <input type="file" accept="image/*" class="hidden" onchange="uploadImageToField(this, 'pImg')" />
+            </label>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Açıklama</label>
+          <textarea id="pDesc" rows="3" required class="w-full bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-sm text-white"></textarea>
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="closeProductModal()" class="flex-1 py-2.5 rounded-xl bg-slate-800 text-sm">İptal</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-sm font-semibold text-white">Kaydet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- BULK KEYS MODAL -->
+  <div id="keysModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div onclick="closeKeysModal()" class="absolute inset-0 bg-black/70 backdrop-blur-sm"></div>
+    <div class="relative z-10 w-full max-w-lg glass rounded-2xl p-6 border border-white/15 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="keysModalTitle" class="text-lg font-bold text-white">Stok / Kod Yönetimi</h3>
+        <button onclick="closeKeysModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div>
+        <label class="block text-xs text-slate-400 mb-1">Toplu Kod / Hesap Ekle (Her satıra 1 adet)</label>
+        <textarea id="bulkKeysInput" rows="5" placeholder="CODE-1111-AAAA&#10;CODE-2222-BBBB&#10;user@mail.com:sifre123"
+          class="w-full bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-xs font-mono text-emerald-300"></textarea>
+        <button onclick="submitBulkKeys()" class="mt-2 w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white">Stokları Ekle</button>
+      </div>
+      <div>
+        <div class="text-xs font-semibold text-slate-300 mb-2">Mevcut Stoklar (Son 100)</div>
+        <div id="existingKeysList" class="max-h-48 overflow-y-auto space-y-1 text-xs font-mono"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- USER DETAILS & ACTIVITY MODAL -->
+  <div id="userDetailsModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div onclick="closeUserDetails()" class="absolute inset-0 bg-black/75 backdrop-blur-sm"></div>
+    <div class="relative z-10 w-full max-w-3xl glass rounded-2xl p-6 border border-white/15 max-h-[90vh] overflow-y-auto space-y-5">
+      <div class="flex items-center justify-between border-b border-white/10 pb-3">
+        <div>
+          <h3 id="udTitle" class="text-lg font-bold text-white">Üye Detayları</h3>
+          <p id="udSub" class="text-xs text-slate-400"></p>
+        </div>
+        <button onclick="closeUserDetails()" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div id="udSummary" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+      <div class="grid md:grid-cols-2 gap-4">
+        <div class="p-4 rounded-xl bg-slate-900/70 border border-white/10">
+          <h4 class="text-xs font-bold text-violet-300 uppercase mb-2">Siparişleri</h4>
+          <div id="udOrders" class="space-y-2 max-h-52 overflow-y-auto text-xs"></div>
+        </div>
+        <div class="p-4 rounded-xl bg-slate-900/70 border border-white/10">
+          <h4 class="text-xs font-bold text-emerald-300 uppercase mb-2">Bakiye &amp; Cüzdan Hareketleri</h4>
+          <div id="udTx" class="space-y-2 max-h-52 overflow-y-auto text-xs"></div>
+        </div>
+      </div>
+      <div class="p-4 rounded-xl bg-slate-900/70 border border-white/10">
+        <h4 class="text-xs font-bold text-cyan-300 uppercase mb-2">Yaptığı İşlemler &amp; Giriş Logları</h4>
+        <div id="udLogs" class="space-y-1.5 max-h-48 overflow-y-auto text-xs"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-3 rounded-xl shadow-2xl text-sm font-medium border border-white/15 bg-slate-900 text-white"></div>
+
+  <script>
+    let token = localStorage.getItem('nexapin_token');
+    let activeKeysProductId = null;
+    let chartInstance = null;
+
+    const ROLE_LABELS = {
+      super_admin: 'Süper Admin',
+      admin: 'Süper Admin',
+      editor: 'Editör (Ürün/Blog)',
+      support: 'Destek/Ödeme',
+      user: 'Müşteri'
+    };
+
+    function showAdminLogin() {
+      const scr = document.getElementById('adminLoginScreen');
+      scr.classList.remove('hidden');
+      scr.classList.add('flex');
+      lucide.createIcons();
+    }
+    function hideAdminLogin() {
+      const scr = document.getElementById('adminLoginScreen');
+      scr.classList.add('hidden');
+      scr.classList.remove('flex');
+    }
+    async function submitAdminLogin(e) {
+      e.preventDefault();
+      try {
+        const res = await api('/api/auth/login', {
+          method: 'POST',
+          body: JSON.stringify({
+            login: document.getElementById('admLoginUser').value.trim(),
+            password: document.getElementById('admLoginPass').value
+          })
+        });
+        if (!['admin', 'super_admin', 'editor', 'support'].includes(res.user.role)) {
+          return toast('Bu hesabın yönetici yetkisi yok.', true);
+        }
+        token = res.token;
+        localStorage.setItem('nexapin_token', token);
+        hideAdminLogin();
+        await initAdmin();
+      } catch (err) { toast(err.message, true); }
+    }
+    function adminLogout() {
+      localStorage.removeItem('nexapin_token');
+      token = null;
+      showAdminLogin();
+    }
+
+    async function api(url, opts = {}) {
+      const headers = { 'Content-Type': 'application/json', ...(opts.headers || {}) };
+      if (token) headers['Authorization'] = `Bearer ${token}`;
+      const res = await fetch(url, { ...opts, headers });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.detail || 'Hata oluştu');
+      return data;
+    }
+
+    function toast(msg, err = false) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = `fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl shadow-2xl text-sm font-medium border ${err ? 'bg-rose-950 text-rose-200 border-rose-500/40' : 'bg-emerald-950 text-emerald-200 border-emerald-500/40'}`;
+      el.classList.remove('hidden');
+      setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    const ROLE_TABS = {
+      super_admin: ['dashboard', 'finance', 'products', 'orders', 'deposits', 'users', 'panels', 'logs', 'coupons', 'blog', 'tickets', 'settings', 'integrations'],
+      admin: ['dashboard', 'finance', 'products', 'orders', 'deposits', 'users', 'panels', 'logs', 'coupons', 'blog', 'tickets', 'settings', 'integrations'],
+      editor: ['dashboard', 'products', 'coupons', 'blog'],
+      support: ['dashboard', 'orders', 'deposits', 'tickets']
+    };
+
+    function applyRolePermissions(role) {
+      const allowed = ROLE_TABS[role] || [];
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        const tab = b.dataset.tab;
+        b.classList.toggle('hidden', !allowed.includes(tab));
+      });
+    }
+
+    async function initAdmin() {
+      if (!token) { showAdminLogin(); return; }
+      try {
+        const me = await api('/api/auth/me');
+        if (!['admin', 'super_admin', 'editor', 'support'].includes(me.user.role)) {
+          showAdminLogin();
+          return;
+        }
+        hideAdminLogin();
+        applyRolePermissions(me.user.role);
+        const pLabel = me.user.panel_title ? `${me.user.panel_title} (${me.user.username})` : `${ROLE_LABELS[me.user.role] || me.user.role}: ${me.user.username}`;
+        document.getElementById('adminUserLabel').textContent = pLabel;
+        await loadDashboard();
+      } catch {
+        showAdminLogin();
+      }
+      lucide.createIcons();
+    }
+
+    async function switchTab(tab) {
+      document.querySelectorAll('[id^="tab-"]').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`tab-${tab}`).classList.remove('hidden');
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        const active = b.dataset.tab === tab;
+        b.classList.toggle('bg-violet-600', active);
+        b.classList.toggle('text-white', active);
+        b.classList.toggle('font-semibold', active);
+        b.classList.toggle('text-slate-300', !active);
+        b.classList.toggle('hover:bg-slate-800/80', !active);
+      });
+      const titles = { dashboard: 'Genel Bakış', finance: 'Kâr / Zarar & Finans', products: 'Ürünler & Stok', orders: 'Siparişler', deposits: 'Ödemeler', users: 'Kayıtlı Üyeler & Roller', panels: 'Yetkili & Alt Paneller', logs: 'Sistem Logları', coupons: 'Kupon & Kategori', blog: 'Blog Yönetimi', tickets: 'Destek Talepleri', settings: 'Site Ayarları', integrations: 'Entegrasyonlar (API)' };
+      document.getElementById('pageTitle').textContent = titles[tab] || '';
+
+      if (tab === 'dashboard') await loadDashboard();
+      if (tab === 'finance') await loadFinance();
+      if (tab === 'products') await loadAdminProducts();
+      if (tab === 'orders') await loadAdminOrders();
+      if (tab === 'deposits') await loadAdminDeposits();
+      if (tab === 'users') await loadAdminUsers();
+      if (tab === 'panels') await loadStaffPanels();
+      if (tab === 'logs') await loadAdminLogs();
+      if (tab === 'coupons') await loadCouponsAndCats();
+      if (tab === 'blog') await loadAdminBlog();
+      if (tab === 'tickets') await loadAdminTickets();
+      if (tab === 'settings') await loadSettings();
+      if (tab === 'integrations') await loadIntegrations();
+      lucide.createIcons();
+    }
+
+    async function loadDashboard() {
+      const data = await api('/api/admin/dashboard');
+      const k = data.kpis;
+      if (k.pending_deposits > 0) {
+        const b = document.getElementById('badgeDeposits');
+        b.textContent = k.pending_deposits; b.classList.remove('hidden');
+      }
+      if (k.open_tickets > 0) {
+        const b = document.getElementById('badgeTickets');
+        b.textContent = k.open_tickets; b.classList.remove('hidden');
+      }
+
+      document.getElementById('kpiGrid').innerHTML = [
+        { label: 'Toplam Ciro', val: `${k.total_revenue.toFixed(2)} ₺`, color: 'text-emerald-400' },
+        { label: 'Toplam Sipariş', val: k.total_orders, color: 'text-violet-400' },
+        { label: 'Kayıtlı Üye', val: k.total_users, color: 'text-cyan-400' },
+        { label: 'Hazır Stok (Key)', val: k.avail_keys, color: 'text-amber-400' },
+      ].map(c => `
+        <div class="glass rounded-2xl p-5 border border-white/10">
+          <div class="text-xs text-slate-400">${c.label}</div>
+          <div class="text-2xl font-extrabold mt-1 ${c.color}">${c.val}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('lowStockList').innerHTML = data.low_stock.length
+        ? data.low_stock.map(l => `<div class="flex justify-between p-2.5 rounded-xl bg-slate-900/90 border border-amber-500/20"><span>${l.title}</span><span class="font-bold text-amber-400">${l.stock_count} adet</span></div>`).join('')
+        : `<div class="text-slate-400 text-xs">Tüm ürünlerin stoğu yeterli.</div>`;
+
+      document.getElementById('recentOrdersBox').innerHTML = `
+        <table class="w-full text-left text-xs">
+          <thead><tr class="text-slate-400 border-b border-white/10"><th class="py-2">Kod</th><th>Müşteri</th><th>Tutar</th><th>Tarih</th></tr></thead>
+          <tbody>
+            ${data.recent_orders.map(o => `<tr class="border-b border-white/5"><td class="py-2.5 font-mono text-violet-300">${o.order_code}</td><td>${o.username}</td><td class="font-bold text-emerald-400">${o.total_amount.toFixed(2)} ₺</td><td class="text-slate-400">${o.created_at}</td></tr>`).join('')}
+          </tbody>
+        </table>
+      `;
+
+      document.getElementById('recentUsersBox').innerHTML = `
+        <table class="w-full text-left text-xs">
+          <thead><tr class="text-slate-400 border-b border-white/10"><th class="py-2">Kullanıcı</th><th>E-posta</th><th>Rol</th><th>Kayıt</th></tr></thead>
+          <tbody>
+            ${(data.recent_users || []).map(u => `<tr class="border-b border-white/5"><td class="py-2.5 font-semibold text-white">${u.username}</td><td class="text-slate-300">${u.email}</td><td><span class="px-2 py-0.5 rounded bg-slate-800 text-[10px]">${ROLE_LABELS[u.role] || u.role}</span></td><td class="text-slate-400">${u.created_at.slice(0, 10)}</td></tr>`).join('')}
+          </tbody>
+        </table>
+      `;
+
+      const ctx = document.getElementById('topProductsChart').getContext('2d');
+      if (chartInstance) chartInstance.destroy();
+      chartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: data.top_products.map(p => p.title.slice(0, 20)),
+          datasets: [{
+            label: 'Satış Adedi',
+            data: data.top_products.map(p => p.sales_count),
+            backgroundColor: 'rgba(139, 92, 246, 0.7)',
+            borderRadius: 8
+          }]
+        },
+        options: { plugins: { legend: { display: false } }, scales: { y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.05)' } }, x: { ticks: { color: '#94a3b8' }, grid: { display: false } } } }
+      });
+    }
+
+    async function loadAdminProducts() {
+      const data = await api('/api/admin/products');
+      document.getElementById('adminProductsTable').innerHTML = `
+        <table class="w-full text-left text-xs">
+          <thead><tr class="text-slate-400 border-b border-white/10"><th class="p-4">Ürün</th><th>Kategori</th><th>Fiyat</th><th>Stok</th><th>Satış</th><th class="p-4 text-right">İşlem</th></tr></thead>
+          <tbody>
+            ${data.products.map(p => `
+              <tr class="border-b border-white/5 hover:bg-white/[0.02]">
+                <td class="p-4 font-semibold text-white">${p.title}</td>
+                <td class="text-slate-300">${p.category_name}</td>
+                <td class="font-bold text-emerald-400">${p.price.toFixed(2)} ₺</td>
+                <td><span class="px-2 py-0.5 rounded bg-slate-800 font-mono">${p.delivery_type === 'auto' ? p.stock_count : 'Manuel'}</span></td>
+                <td>${p.sales_count}</td>
+                <td class="p-4 text-right space-x-2">
+                  <button onclick="openKeysModal(${p.id}, '${p.title.replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-lg bg-cyan-600/20 text-cyan-300 hover:bg-cyan-600/30 font-semibold">Stok/Key Ekle</button>
+                  <button onclick="deleteProduct(${p.id})" class="px-3 py-1.5 rounded-lg bg-rose-600/20 text-rose-300 hover:bg-rose-600/30 font-semibold">Sil</button>
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    async function openProductModal() {
+      const cats = await api('/api/admin/categories');
+      document.getElementById('pCat').innerHTML = cats.categories.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+      const m = document.getElementById('productModal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closeProductModal() {
+      const m = document.getElementById('productModal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+    async function saveProduct(e) {
+      e.preventDefault();
+      try {
+        await api('/api/admin/products', {
+          method: 'POST',
+          body: JSON.stringify({
+            category_id: parseInt(document.getElementById('pCat').value),
+            delivery_type: document.getElementById('pType').value,
+            title: document.getElementById('pTitle').value,
+            price: parseFloat(document.getElementById('pPrice').value),
+            cost_price: parseFloat(document.getElementById('pCostPrice').value || 0),
+            old_price: document.getElementById('pOldPrice').value ? parseFloat(document.getElementById('pOldPrice').value) : null,
+            badge: document.getElementById('pBadge').value || null,
+            image_url: document.getElementById('pImg').value,
+            description: document.getElementById('pDesc').value,
+            is_active: 1
+          })
+        });
+        closeProductModal();
+        toast('Ürün eklendi!');
+        await loadAdminProducts();
+      } catch (err) { toast(err.message, true); }
+    }
+    async function deleteProduct(id) {
+      if (!confirm('Bu ürünü silmek istediğinize emin misiniz?')) return;
+      await api(`/api/admin/products/${id}`, { method: 'DELETE' });
+      toast('Ürün silindi.');
+      await loadAdminProducts();
+    }
+
+    async function runAiProduct(autoCreate) {
+      const prompt = document.getElementById('aiPromptInput').value.trim();
+      if (prompt.length < 3) return toast('Lütfen kısa bir ürün bilgisi yazın.', true);
+      try {
+        const res = await api('/api/admin/ai/generate-product', {
+          method: 'POST',
+          body: JSON.stringify({ prompt, auto_create: autoCreate })
+        });
+        const p = res.product;
+        if (autoCreate) {
+          document.getElementById('aiPromptInput').value = '';
+          toast(`✨ "${p.title}" (${p.price.toFixed(2)} ₺) yapay zeka ile oluşturuldu ve yayınlandı!`);
+          await loadAdminProducts();
+        } else {
+          await openProductModal();
+          document.getElementById('pCat').value = p.category_id;
+          document.getElementById('pType').value = p.delivery_type;
+          document.getElementById('pTitle').value = p.title;
+          document.getElementById('pCostPrice').value = p.cost_price;
+          document.getElementById('pPrice').value = p.price;
+          document.getElementById('pOldPrice').value = p.old_price || '';
+          document.getElementById('pBadge').value = p.badge || '';
+          document.getElementById('pImg').value = p.image_url || '';
+          document.getElementById('pDesc').value = p.description;
+          toast('✨ Ürün bilgileri yapay zeka ile dolduruldu! Kontrol edip kaydedebilirsiniz.');
+        }
+      } catch (err) { toast(err.message, true); }
+    }
+
+    async function openKeysModal(pid, title) {
+      activeKeysProductId = pid;
+      document.getElementById('keysModalTitle').textContent = `Stok Yönetimi: ${title}`;
+      const m = document.getElementById('keysModal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+      await refreshKeysList();
+    }
+    function closeKeysModal() {
+      const m = document.getElementById('keysModal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+    async function refreshKeysList() {
+      const data = await api(`/api/admin/products/${activeKeysProductId}/keys`);
+      document.getElementById('existingKeysList').innerHTML = data.keys.map(k => `
+        <div class="flex justify-between px-3 py-1.5 rounded bg-slate-900 border border-white/5">
+          <span class="truncate ${k.is_sold ? 'text-slate-500 line-through' : 'text-emerald-300'}">${k.key_value}</span>
+          <span class="${k.is_sold ? 'text-rose-400' : 'text-emerald-400'}">${k.is_sold ? 'Satıldı' : 'Hazır'}</span>
+        </div>
+      `).join('');
+    }
+    async function submitBulkKeys() {
+      const txt = document.getElementById('bulkKeysInput').value;
+      try {
+        const res = await api(`/api/admin/products/${activeKeysProductId}/keys`, {
+          method: 'POST', body: JSON.stringify({ keys_text: txt })
+        });
+        document.getElementById('bulkKeysInput').value = '';
+        toast(res.message);
+        await refreshKeysList();
+        await loadAdminProducts();
+      } catch (err) { toast(err.message, true); }
+    }
+
+    async function loadAdminOrders() {
+      const data = await api('/api/admin/orders');
+      document.getElementById('adminOrdersList').innerHTML = data.orders.map(o => `
+        <div class="glass rounded-2xl p-4 border border-white/10">
+          <div class="flex justify-between text-sm mb-2">
+            <div><span class="font-mono font-bold text-violet-300">${o.order_code}</span> • <span class="text-white font-semibold">${o.username}</span> (${o.email})</div>
+            <div class="font-bold text-emerald-400">${o.total_amount.toFixed(2)} ₺</div>
+          </div>
+          <div class="text-xs text-slate-300 space-y-1">
+            ${o.items.map(i => `<div>• ${i.product_title} (x${i.quantity}) — <code class="text-emerald-300">${i.delivered_keys.join(', ')}</code></div>`).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function loadAdminDeposits() {
+      const data = await api('/api/admin/deposits');
+      document.getElementById('adminDepositsList').innerHTML = `
+        <table class="w-full text-left text-xs">
+          <thead><tr class="text-slate-400 border-b border-white/10"><th class="p-4">Kullanıcı</th><th>Tutar</th><th>Yöntem</th><th>Not</th><th>Durum</th><th class="p-4 text-right">İşlem</th></tr></thead>
+          <tbody>
+            ${data.deposits.map(d => `
+              <tr class="border-b border-white/5">
+                <td class="p-4 font-semibold text-white">${d.username}</td>
+                <td class="font-bold text-emerald-400">${d.amount.toFixed(2)} ₺</td>
+                <td>${d.payment_method}</td>
+                <td class="text-slate-400">${d.note || '-'}</td>
+                <td><span class="px-2 py-0.5 rounded ${d.status === 'pending' ? 'bg-amber-500/20 text-amber-300' : d.status === 'approved' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">${d.status}</span></td>
+                <td class="p-4 text-right space-x-2">
+                  ${d.status === 'pending' ? `
+                    <button onclick="approveDeposit(${d.id})" class="px-3 py-1 rounded bg-emerald-600 text-white font-semibold">Onayla</button>
+                    <button onclick="rejectDeposit(${d.id})" class="px-3 py-1 rounded bg-rose-600 text-white font-semibold">Reddet</button>
+                  ` : '-'}
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+    async function approveDeposit(id) { await api(`/api/admin/deposits/${id}/approve`, { method: 'POST' }); toast('Onaylandı!'); await loadAdminDeposits(); await loadDashboard(); }
+    async function rejectDeposit(id) { await api(`/api/admin/deposits/${id}/reject`, { method: 'POST' }); toast('Reddedildi.'); await loadAdminDeposits(); }
+
+    async function loadAdminUsers() {
+      const data = await api('/api/admin/users');
+      document.getElementById('adminUsersList').innerHTML = `
+        <table class="w-full text-left text-xs">
+          <thead><tr class="text-slate-400 border-b border-white/10"><th class="p-4">Kullanıcı</th><th>VIP Seviyesi (Fiyat İndirimi)</th><th>Yetki Türü (Rol)</th><th>Bakiye</th><th>Harcama / Sipariş</th><th>Son IP &amp; Giriş</th><th class="p-4 text-right">İşlemler</th></tr></thead>
+          <tbody>
+            ${data.users.map(u => `
+              <tr class="border-b border-white/5">
+                <td class="p-4">
+                  <div class="font-semibold text-white">${u.username} ${u.is_banned ? '<span class="text-rose-400">(Yasaklı)</span>' : ''}</div>
+                  <div class="text-[11px] text-slate-400">${u.email}</div>
+                </td>
+                <td>
+                  <select onchange="changeUserVip(${u.id}, this.value)" class="bg-slate-900 border border-amber-500/30 rounded-lg px-2 py-1 text-xs text-amber-300">
+                    <option value="Standart" ${(u.vip_tier || 'Standart') === 'Standart' ? 'selected' : ''}>Standart (%0)</option>
+                    <option value="VIP Silver" ${u.vip_tier === 'VIP Silver' ? 'selected' : ''}>VIP Silver (%5)</option>
+                    <option value="VIP Gold" ${u.vip_tier === 'VIP Gold' ? 'selected' : ''}>VIP Gold (%10)</option>
+                    <option value="VIP Elmas" ${u.vip_tier === 'VIP Elmas' ? 'selected' : ''}>VIP Elmas (%15)</option>
+                  </select>
+                </td>
+                <td>
+                  <select onchange="changeUserRole(${u.id}, this.value)" class="bg-slate-900 border border-white/10 rounded-lg px-2 py-1 text-xs text-white">
+                    <option value="user" ${u.role === 'user' ? 'selected' : ''}>Müşteri</option>
+                    <option value="support" ${u.role === 'support' ? 'selected' : ''}>Destek/Ödeme</option>
+                    <option value="editor" ${u.role === 'editor' ? 'selected' : ''}>Editör (Ürün/Blog)</option>
+                    <option value="super_admin" ${u.role === 'super_admin' || u.role === 'admin' ? 'selected' : ''}>Süper Admin</option>
+                  </select>
+                </td>
+                <td class="font-bold text-emerald-400">${u.balance.toFixed(2)} ₺</td>
+                <td><span class="text-white font-semibold">${u.total_spent.toFixed(2)} ₺</span> <span class="text-slate-400">(${u.orders_count || 0})</span></td>
+                <td>
+                  <div class="font-mono text-cyan-300">${u.last_ip || '-'}</div>
+                  <div class="text-[10px] text-slate-500">${u.last_login_at ? u.last_login_at.slice(0, 16) : u.created_at.slice(0, 10)}</div>
+                </td>
+                <td class="p-4 text-right space-x-1.5 whitespace-nowrap">
+                  <button onclick="openUserDetails(${u.id})" class="px-2.5 py-1 rounded bg-cyan-600/20 text-cyan-300 hover:bg-cyan-600/30 font-semibold">Detay / İşlemler</button>
+                  <button onclick="adjustBalance(${u.id})" class="px-2.5 py-1 rounded bg-violet-600/25 text-violet-300">+/- Bakiye</button>
+                  <button onclick="toggleBan(${u.id})" class="px-2.5 py-1 rounded bg-rose-600/25 text-rose-300">${u.is_banned ? 'Aç' : 'Yasakla'}</button>
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+    async function changeUserVip(uid, vip_tier) {
+      try {
+        const res = await api(`/api/admin/users/${uid}/vip`, { method: 'POST', body: JSON.stringify({ vip_tier }) });
+        toast(res.message);
+      } catch (e) { toast(e.message, true); }
+    }
+    async function openUserDetails(uid) {
+      const d = await api(`/api/admin/users/${uid}/details`);
+      const u = d.user;
+      document.getElementById('udTitle').textContent = `${u.username} — Üye Dosyası`;
+      document.getElementById('udSub').textContent = `${u.email} • Son IP: ${u.last_ip || '-'} • Kayıt: ${u.created_at}`;
+      document.getElementById('udSummary').innerHTML = [
+        { k: 'VIP Seviyesi', v: `${u.vip_tier || 'Standart'} (%${u.vip_discount || 0})`, c: 'text-amber-300' },
+        { k: 'Mevcut Bakiye', v: `${u.balance.toFixed(2)} ₺`, c: 'text-emerald-400' },
+        { k: 'Toplam Harcama', v: `${u.total_spent.toFixed(2)} ₺`, c: 'text-white' },
+        { k: 'Yetki Türü', v: ROLE_LABELS[u.role] || u.role, c: 'text-violet-300' }
+      ].map(x => `<div class="p-3 rounded-xl bg-slate-900 border border-white/10"><div class="text-[11px] text-slate-400">${x.k}</div><div class="text-sm font-bold ${x.c} mt-0.5">${x.v}</div></div>`).join('');
+
+      document.getElementById('udOrders').innerHTML = d.orders.length
+        ? d.orders.map(o => `<div class="flex justify-between p-2 rounded bg-slate-950/70"><span>${o.order_code}</span><span class="font-bold text-emerald-400">${o.total_amount.toFixed(2)} ₺</span></div>`).join('')
+        : '<div class="text-slate-500">Sipariş yok.</div>';
+
+      document.getElementById('udTx').innerHTML = d.transactions.length
+        ? d.transactions.map(t => `<div class="flex justify-between p-2 rounded bg-slate-950/70"><span>${t.payment_method} (${t.status})</span><span class="font-bold ${t.amount>=0?'text-emerald-400':'text-rose-400'}">${t.amount>=0?'+':''}${t.amount.toFixed(2)} ₺</span></div>`).join('')
+        : '<div class="text-slate-500">İşlem yok.</div>';
+
+      document.getElementById('udLogs').innerHTML = d.logs.length
+        ? d.logs.map(l => `<div class="flex justify-between gap-2 p-2 rounded bg-slate-950/70"><span><strong class="text-violet-300">${l.action}</strong>: ${l.detail} <span class="font-mono text-cyan-400">[${l.ip_address}]</span></span><span class="text-slate-500 shrink-0">${l.created_at}</span></div>`).join('')
+        : '<div class="text-slate-500">Log kaydı yok.</div>';
+
+      const m = document.getElementById('userDetailsModal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+      lucide.createIcons();
+    }
+    function closeUserDetails() {
+      const m = document.getElementById('userDetailsModal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+    async function changeUserRole(uid, role) {
+      try {
+        const res = await api(`/api/admin/users/${uid}/role`, { method: 'POST', body: JSON.stringify({ role }) });
+        toast(res.message);
+      } catch (e) { toast(e.message, true); await loadAdminUsers(); }
+    }
+    async function loadStaffPanels() {
+      const data = await api('/api/admin/panels');
+      document.getElementById('staffPanelsList').innerHTML = `
+        <table class="w-full text-left text-xs">
+          <thead><tr class="text-slate-400 border-b border-white/10"><th class="py-2.5">Panel Adı</th><th>Kullanıcı Adı</th><th>Yetki Türü</th><th>Son IP</th><th>Son Giriş</th><th class="text-right">İşlem</th></tr></thead>
+          <tbody>
+            ${data.panels.map(p => `
+              <tr class="border-b border-white/5">
+                <td class="py-2.5 font-bold text-amber-300">${p.panel_title || 'Ana Yönetim Paneli'}</td>
+                <td class="text-white font-semibold">${p.username} <span class="text-slate-400 font-normal">(${p.email})</span></td>
+                <td><span class="px-2 py-0.5 rounded bg-violet-500/20 text-violet-300">${ROLE_LABELS[p.role] || p.role}</span></td>
+                <td class="font-mono text-cyan-300">${p.last_ip || '-'}</td>
+                <td class="text-slate-400">${p.last_login_at || '-'}</td>
+                <td class="text-right">${p.username === 'admin' ? '<span class="text-slate-500">Ana Kurucu</span>' : `<button onclick="deleteStaffPanel(${p.id})" class="text-rose-400 hover:underline">Paneli Sil</button>`}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+      document.getElementById('panelLogsList').innerHTML = data.panel_logs.length ? `
+        <table class="w-full text-left text-xs">
+          <thead><tr class="text-slate-400 border-b border-white/10"><th class="py-2">Tarih</th><th>Yetkili</th><th>İşlem</th><th>Detay</th><th>IP</th></tr></thead>
+          <tbody>
+            ${data.panel_logs.map(l => `
+              <tr class="border-b border-white/5">
+                <td class="py-2 text-slate-400">${l.created_at}</td>
+                <td class="font-semibold text-white">${l.actor_username}</td>
+                <td><span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-semibold">${l.action}</span></td>
+                <td class="text-slate-300">${l.detail}</td>
+                <td class="font-mono text-cyan-300">${l.ip_address}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      ` : `<div class="text-xs text-slate-400">Henüz panel logu yok.</div>`;
+    }
+
+    async function createStaffPanel(e) {
+      e.preventDefault();
+      try {
+        const res = await api('/api/admin/panels', {
+          method: 'POST',
+          body: JSON.stringify({
+            panel_title: document.getElementById('spTitle').value,
+            username: document.getElementById('spUser').value,
+            email: document.getElementById('spEmail').value,
+            password: document.getElementById('spPass').value,
+            role: document.getElementById('spRole').value
+          })
+        });
+        e.target.reset();
+        toast(res.message);
+        await loadStaffPanels();
+      } catch (err) { toast(err.message, true); }
+    }
+
+    async function deleteStaffPanel(uid) {
+      if (!confirm('Bu yetkili panelini silmek istediğinize emin misiniz?')) return;
+      try {
+        const res = await api(`/api/admin/panels/${uid}`, { method: 'DELETE' });
+        toast(res.message);
+        await loadStaffPanels();
+      } catch (err) { toast(err.message, true); }
+    }
+
+    async function loadAdminLogs() {
+      const action = document.getElementById('logActionFilter')?.value || 'all';
+      const data = await api('/api/admin/logs?action=' + encodeURIComponent(action));
+      document.getElementById('adminLogsList').innerHTML = data.logs.length ? `
+        <table class="w-full text-left text-xs">
+          <thead><tr class="text-slate-400 border-b border-white/10"><th class="p-4">Tarih</th><th>Kullanıcı</th><th>İşlem</th><th>Detay</th><th>IP Adresi</th><th>Cihaz / Tarayıcı</th></tr></thead>
+          <tbody>
+            ${data.logs.map(l => `
+              <tr class="border-b border-white/5">
+                <td class="p-4 text-slate-400 whitespace-nowrap">${l.created_at}</td>
+                <td class="font-semibold text-white">${l.actor_username}</td>
+                <td><span class="px-2 py-0.5 rounded bg-violet-500/20 text-violet-300 font-semibold">${l.action}</span></td>
+                <td class="text-slate-300">${l.detail}</td>
+                <td class="font-mono text-cyan-300">${l.ip_address}</td>
+                <td class="text-[11px] text-slate-500 max-w-xs truncate" title="${(l.user_agent || '').replace(/"/g, '')}">${l.user_agent || '-'}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      ` : `<div class="p-8 text-center text-xs text-slate-400">Henüz kayıtlı log bulunmuyor.</div>`;
+    }
+    async function adjustBalance(uid) {
+      const amt = prompt('Eklenecek veya çıkarılacak tutar (Örn: 100 veya -50):');
+      if (!amt || isNaN(parseFloat(amt))) return;
+      await api(`/api/admin/users/${uid}/balance`, { method: 'POST', body: JSON.stringify({ amount: parseFloat(amt) }) });
+      toast('Bakiye güncellendi.');
+      await loadAdminUsers();
+    }
+    async function toggleBan(uid) {
+      try { await api(`/api/admin/users/${uid}/toggle-ban`, { method: 'POST' }); await loadAdminUsers(); }
+      catch (e) { toast(e.message, true); }
+    }
+
+    async function loadCouponsAndCats() {
+      const [cp, ct] = await Promise.all([api('/api/admin/coupons'), api('/api/admin/categories')]);
+      document.getElementById('couponsList').innerHTML = cp.coupons.map(c => `
+        <div class="flex items-center justify-between p-3 rounded-xl bg-slate-900 border border-white/5 text-xs">
+          <div><span class="font-mono font-bold text-amber-300">${c.code}</span> • %${c.discount_percent} (${c.used_count}/${c.max_uses})</div>
+          <button onclick="delCoupon(${c.id})" class="text-rose-400 hover:underline">Sil</button>
+        </div>
+      `).join('');
+      document.getElementById('categoriesList').innerHTML = ct.categories.map(c => `
+        <div class="flex items-center justify-between p-3 rounded-xl bg-slate-900 border border-white/5 text-xs">
+          <span class="font-semibold text-white">${c.name}</span>
+          <button onclick="delCat(${c.id})" class="text-rose-400 hover:underline">Sil</button>
+        </div>
+      `).join('');
+    }
+    async function createCoupon(e) {
+      e.preventDefault();
+      try {
+        await api('/api/admin/coupons', { method: 'POST', body: JSON.stringify({ code: document.getElementById('cCode').value, discount_percent: parseInt(document.getElementById('cPct').value), max_uses: 200 }) });
+        toast('Kupon eklendi.'); await loadCouponsAndCats();
+      } catch (err) { toast(err.message, true); }
+    }
+    async function delCoupon(id) { await api(`/api/admin/coupons/${id}`, { method: 'DELETE' }); await loadCouponsAndCats(); }
+    async function createCategory(e) {
+      e.preventDefault();
+      await api('/api/admin/categories', { method: 'POST', body: JSON.stringify({ name: document.getElementById('catName').value }) });
+      document.getElementById('catName').value = '';
+      toast('Kategori eklendi.'); await loadCouponsAndCats();
+    }
+    async function delCat(id) { await api(`/api/admin/categories/${id}`, { method: 'DELETE' }); await loadCouponsAndCats(); }
+
+    async function loadAdminTickets() {
+      const data = await api('/api/admin/tickets');
+      document.getElementById('adminTicketsList').innerHTML = data.tickets.map(t => `
+        <div class="glass rounded-2xl p-5 border border-white/10">
+          <div class="flex justify-between items-center mb-3">
+            <div><span class="font-bold text-white">${t.subject}</span> <span class="text-xs text-cyan-400">(${t.username})</span></div>
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded text-xs ${t.status === 'open' ? 'bg-amber-500/20 text-amber-300' : 'bg-emerald-500/20 text-emerald-300'}">${t.status}</span>
+              ${t.status !== 'closed' ? `<button onclick="closeTicket(${t.id})" class="text-xs px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700">Kapat</button>` : ''}
+            </div>
+          </div>
+          <div class="space-y-2 mb-3">
+            ${t.messages.map(m => `<div class="p-2.5 rounded-xl text-xs ${m.sender_role === 'admin' ? 'bg-violet-500/15 text-violet-100' : 'bg-slate-900 text-slate-200'}"><strong>${m.sender_role === 'admin' ? 'Admin' : t.username}:</strong> ${m.message}</div>`).join('')}
+          </div>
+          ${t.status !== 'closed' ? `
+          <div class="flex gap-2">
+            <input id="adm-reply-${t.id}" type="text" placeholder="Yanıt yaz..." class="flex-1 bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white" />
+            <button onclick="replyAdminTicket(${t.id})" class="px-4 py-2 rounded-xl bg-violet-600 text-xs font-semibold text-white">Yanıtla</button>
+          </div>` : ''}
+        </div>
+      `).join('');
+    }
+    async function replyAdminTicket(tid) {
+      const inp = document.getElementById(`adm-reply-${tid}`);
+      if (!inp.value.trim()) return;
+      await api(`/api/admin/tickets/${tid}/reply`, { method: 'POST', body: JSON.stringify({ message: inp.value }) });
+      toast('Yanıt gönderildi.'); await loadAdminTickets();
+    }
+    async function closeTicket(tid) { await api(`/api/admin/tickets/${tid}/close`, { method: 'POST' }); await loadAdminTickets(); }
+
+    async function loadSettings() {
+      const cfg = await api('/api/store/config');
+      const labels = {
+        site_name: 'Mağaza Adı',
+        site_tagline: 'Alt Başlık / Slogan',
+        announcement: 'Üst Duyuru Bandı',
+        iban_info: 'Havale / EFT IBAN Bilgisi',
+        support_email: 'Destek E-posta'
+      };
+      document.getElementById('settingsForm').innerHTML = Object.keys(labels).map(k => `
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">${labels[k]}</label>
+          <input name="${k}" value="${cfg.settings[k] || ''}" class="w-full bg-slate-900 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white" />
+        </div>
+      `).join('') + `<button type="submit" class="px-6 py-3 rounded-xl bg-violet-600 hover:bg-violet-500 font-semibold text-sm text-white">Ayarları Kaydet</button>`;
+    }
+    async function saveSettings(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const settings = {};
+      for (const [k, v] of fd.entries()) settings[k] = v;
+      await api('/api/admin/settings', { method: 'PUT', body: JSON.stringify({ settings }) });
+      toast('Site ayarları güncellendi!');
+    }
+
+    async function loadIntegrations() {
+      const data = await api('/api/admin/integrations');
+      const v = data.integrations;
+      document.getElementById('integrationsForm').innerHTML = `
+        <div class="glass rounded-2xl p-5 border border-white/10 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-white text-sm">PayTR Sanal POS</h3>
+            <span class="text-[11px] px-2 py-0.5 rounded ${v.paytr_merchant_id ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}">${v.paytr_merchant_id ? 'Yapılandırıldı' : 'Demo Modu'}</span>
+          </div>
+          <p class="text-[11px] text-slate-400">Callback URL: <code class="text-cyan-300">${window.location.origin}/api/payments/paytr/callback</code></p>
+          <div><label class="block text-xs text-slate-400 mb-1">Merchant ID</label><input name="paytr_merchant_id" value="${v.paytr_merchant_id}" class="w-full bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white" /></div>
+          <div><label class="block text-xs text-slate-400 mb-1">Merchant Key</label><input name="paytr_merchant_key" type="password" value="${v.paytr_merchant_key}" class="w-full bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white" /></div>
+          <div><label class="block text-xs text-slate-400 mb-1">Merchant Salt</label><input name="paytr_merchant_salt" type="password" value="${v.paytr_merchant_salt}" class="w-full bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white" /></div>
+          <div><label class="block text-xs text-slate-400 mb-1">Test Modu (1 = Test, 0 = Canlı)</label><input name="paytr_test_mode" value="${v.paytr_test_mode}" class="w-full bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white" /></div>
+        </div>
+
+        <div class="glass rounded-2xl p-5 border border-white/10 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-white text-sm">SMTP Otomatik E-posta Teslimatı</h3>
+            <button type="button" onclick="testSmtp()" class="text-[11px] px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-cyan-300">Test Gönder</button>
+          </div>
+          <div><label class="block text-xs text-slate-400 mb-1">SMTP Host (örn: smtp.gmail.com)</label><input name="smtp_host" value="${v.smtp_host}" class="w-full bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white" /></div>
+          <div><label class="block text-xs text-slate-400 mb-1">SMTP Port</label><input name="smtp_port" value="${v.smtp_port}" class="w-full bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white" /></div>
+          <div><label class="block text-xs text-slate-400 mb-1">SMTP Kullanıcı / E-posta</label><input name="smtp_user" value="${v.smtp_user}" class="w-full bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white" /></div>
+          <div><label class="block text-xs text-slate-400 mb-1">SMTP Şifre / Uygulama Şifresi</label><input name="smtp_pass" type="password" value="${v.smtp_pass}" class="w-full bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white" /></div>
+        </div>
+
+        <div class="md:col-span-2 glass rounded-2xl p-5 border border-white/10 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-bold text-white text-sm">Harici EPIN Tedarikçi API (Otomatik Kod Çekme)</h3>
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] text-emerald-300">Reloadly: 0 $ Kurulum</span>
+              <button type="button" onclick="testSupplier()" class="text-[11px] px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-cyan-300">Bağlantıyı Test Et</button>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-400">Reloadly Sandbox/Live için ücretsiz hesabınızdan (reloadly.com → Developers → API Settings) aldığınız <code class="text-cyan-300">Client_ID:Client_Secret</code> veya <code class="text-cyan-300">Bearer Token</code> bilgisini girin.</p>
+          <div class="grid sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Tedarikçi Sağlayıcı</label>
+              <select name="supplier_provider" onchange="applySupplierPreset(this.value)" class="w-full bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white">
+                <option value="reloadly_sandbox" ${v.supplier_provider === 'reloadly_sandbox' ? 'selected' : ''}>Reloadly Sandbox (Ücretsiz Test)</option>
+                <option value="reloadly_live" ${v.supplier_provider === 'reloadly_live' ? 'selected' : ''}>Reloadly Live (0$ Aylık, Toptan İndirim)</option>
+                <option value="ezpin" ${v.supplier_provider === 'ezpin' ? 'selected' : ''}>EZPin API v2 (B2B Toptan PIN)</option>
+                <option value="kinguin" ${v.supplier_provider === 'kinguin' ? 'selected' : ''}>Kinguin API (Oyun Key Pazaryeri)</option>
+                <option value="turkpin" ${v.supplier_provider === 'turkpin' ? 'selected' : ''}>Turkpin Bayi API (TR EPIN)</option>
+                <option value="custom" ${v.supplier_provider === 'custom' ? 'selected' : ''}>Özel Tedarikçi</option>
+              </select>
+            </div>
+            <div><label class="block text-xs text-slate-400 mb-1">Tedarikçi API URL</label><input id="supUrlInput" name="supplier_api_url" value="${v.supplier_api_url}" placeholder="https://giftcards-sandbox.reloadly.com" class="w-full bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white" /></div>
+            <div><label class="block text-xs text-slate-400 mb-1">Tedarikçi API Key / Token</label><input name="supplier_api_key" type="password" value="${v.supplier_api_key}" class="w-full bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white" /></div>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Google Gemini API Key (Opsiyonel — Boş bırakılırsa akıllı yerel yapay zeka çalışır)</label>
+            <input name="gemini_api_key" type="password" value="${v.gemini_api_key || ''}" placeholder="AIza..." class="w-full bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white" />
+          </div>
+          <div class="pt-3 border-t border-white/10 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h4 class="font-bold text-white text-xs">Google OAuth 2.0 (Google ile Giriş / Kayıt)</h4>
+              <span class="text-[11px] text-slate-400">Redirect URI: <code class="text-cyan-300">${window.location.origin}/api/auth/google/callback</code></span>
+            </div>
+            <div class="grid sm:grid-cols-2 gap-3">
+              <div><label class="block text-xs text-slate-400 mb-1">Google Client ID</label><input name="google_client_id" value="${v.google_client_id || ''}" placeholder="123456-abc.apps.googleusercontent.com" class="w-full bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white" /></div>
+              <div><label class="block text-xs text-slate-400 mb-1">Google Client Secret</label><input name="google_client_secret" type="password" value="${v.google_client_secret || ''}" class="w-full bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white" /></div>
+            </div>
+          </div>
+          <button type="submit" class="px-6 py-3 rounded-xl bg-violet-600 hover:bg-violet-500 font-semibold text-sm text-white">Tüm Entegrasyonları Kaydet</button>
+        </div>
+      `;
+    }
+
+    async function saveIntegrations(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const settings = {};
+      for (const [k, v] of fd.entries()) settings[k] = v;
+      await api('/api/admin/settings', { method: 'PUT', body: JSON.stringify({ settings }) });
+      toast('API ve entegrasyon ayarları kaydedildi!');
+      await loadIntegrations();
+    }
+
+    function applySupplierPreset(val) {
+      const urls = {
+        reloadly_sandbox: 'https://giftcards-sandbox.reloadly.com',
+        reloadly_live: 'https://giftcards.reloadly.com',
+        ezpin: 'https://api.ezpin.com/vendors/v2',
+        kinguin: 'https://gateway.kinguin.net/esa/api/v1',
+        turkpin: 'https://www.turkpin.com/api',
+      };
+      if (urls[val]) document.getElementById('supUrlInput').value = urls[val];
+    }
+
+    async function uploadImageToField(inputEl, targetInputId, previewImgId = null) {
+      const file = inputEl.files && inputEl.files[0];
+      if (!file) return;
+      const fd = new FormData();
+      fd.append('file', file);
+      try {
+        const res = await fetch('/api/admin/upload-image', {
+          method: 'POST',
+          headers: { 'Authorization': `Bearer ${token}` },
+          body: fd
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Yükleme başarısız');
+        document.getElementById(targetInputId).value = data.url;
+        if (previewImgId) {
+          const img = document.getElementById(previewImgId);
+          img.src = data.url;
+          img.classList.remove('hidden');
+        }
+        toast('Resim başarıyla yüklendi!');
+      } catch (err) {
+        toast(err.message, true);
+      }
+    }
+
+    async function testSmtp() {
+      try {
+        const res = await api('/api/admin/integrations/test-smtp', { method: 'POST' });
+        toast(res.message);
+      } catch (err) { toast(err.message, true); }
+    }
+
+    async function testSupplier() {
+      try {
+        const res = await api('/api/admin/integrations/test-supplier', { method: 'POST' });
+        toast(res.message);
+      } catch (err) { toast(err.message, true); }
+    }
+
+    async function loadAdminBlog() {
+      const data = await api('/api/admin/blog');
+      document.getElementById('adminBlogList').innerHTML = `
+        <table class="w-full text-left text-xs">
+          <thead><tr class="text-slate-400 border-b border-white/10"><th class="p-4">Başlık</th><th>Kategori</th><th>Okunma</th><th>Durum</th><th class="p-4 text-right">İşlem</th></tr></thead>
+          <tbody>
+            ${data.posts.map(p => `
+              <tr class="border-b border-white/5">
+                <td class="p-4 font-semibold text-white"><a href="/blog/${p.slug}" target="_blank" class="hover:text-violet-300">${p.title}</a></td>
+                <td>${p.category}</td>
+                <td>${p.views}</td>
+                <td><span class="px-2 py-0.5 rounded ${p.is_published ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-700 text-slate-300'}">${p.is_published ? 'Yayında' : 'Taslak'}</span></td>
+                <td class="p-4 text-right space-x-2">
+                  <button onclick="toggleBlog(${p.id})" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200">${p.is_published ? 'Gizle' : 'Yayınla'}</button>
+                  <button onclick="deleteBlog(${p.id})" class="px-2.5 py-1 rounded bg-rose-600/20 text-rose-300 hover:bg-rose-600/30">Sil</button>
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+    async function createBlogPost(e) {
+      e.preventDefault();
+      try {
+        await api('/api/admin/blog', {
+          method: 'POST',
+          body: JSON.stringify({
+            title: document.getElementById('bTitle').value,
+            category: document.getElementById('bCat').value,
+            cover_image: document.getElementById('bImg').value,
+            summary: document.getElementById('bSummary').value,
+            content: document.getElementById('bContent').value,
+            is_published: 1
+          })
+        });
+        e.target.reset();
+        toast('Blog yazısı yayınlandı!');
+        await loadAdminBlog();
+      } catch (err) { toast(err.message, true); }
+    }
+    async function toggleBlog(id) { await api(`/api/admin/blog/${id}/toggle`, { method: 'POST' }); await loadAdminBlog(); }
+    async function deleteBlog(id) { if (confirm('Yazıyı silmek istiyor musunuz?')) { await api(`/api/admin/blog/${id}`, { method: 'DELETE' }); await loadAdminBlog(); } }
+
+    let financeChartInst = null;
+    async function loadFinance() {
+      const data = await api('/api/admin/finance');
+      const s = data.summary;
+      const isProfit = s.net_profit >= 0;
+
+      document.getElementById('financeKpis').innerHTML = [
+        { label: 'Toplam Kazanç (Brüt Ciro)', val: `${s.gross_revenue.toFixed(2)} ₺`, sub: `Brüt Kâr: ${s.gross_profit.toFixed(2)} ₺`, color: 'text-emerald-400' },
+        { label: 'Toplam Çıktı (Maliyet + Gider)', val: `${s.total_outflow.toFixed(2)} ₺`, sub: `Ürün: ${s.product_cogs.toFixed(2)} ₺ • Gider: ${s.total_expenses.toFixed(2)} ₺`, color: 'text-rose-400' },
+        { label: isProfit ? 'Net Durum (KÂR)' : 'Net Durum (ZARAR)', val: `${s.net_profit >= 0 ? '+' : ''}${s.net_profit.toFixed(2)} ₺`, sub: isProfit ? 'İşletme kârda' : 'İşletme zararda', color: isProfit ? 'text-emerald-400' : 'text-rose-400' },
+        { label: 'Ortalama Kâr Yüzdesi', val: `%${s.gross_margin_pct}`, sub: `Net Marj: %${s.net_margin_pct}`, color: 'text-violet-400' },
+      ].map(c => `
+        <div class="glass rounded-2xl p-5 border border-white/10">
+          <div class="text-xs text-slate-400">${c.label}</div>
+          <div class="text-2xl font-extrabold mt-1 ${c.color}">${c.val}</div>
+          <div class="text-[11px] text-slate-400 mt-1">${c.sub}</div>
+        </div>
+      `).join('');
+
+      if (data.rules) {
+        document.getElementById('ruleMaxProfit').value = data.rules.max_profit_pct;
+        document.getElementById('rulePosFee').value = data.rules.auto_pos_fee_pct;
+      }
+
+      const ctx = document.getElementById('financeChart').getContext('2d');
+      if (financeChartInst) financeChartInst.destroy();
+      financeChartInst = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['Brüt Ciro (Giren)', 'Ürün Maliyeti', 'İşletme Gideri', 'Net Kâr/Zarar'],
+          datasets: [{
+            data: [s.gross_revenue, s.product_cogs, s.total_expenses, s.net_profit],
+            backgroundColor: ['rgba(16,185,129,0.75)', 'rgba(245,158,11,0.75)', 'rgba(244,63,94,0.75)', isProfit ? 'rgba(139,92,246,0.85)' : 'rgba(225,29,72,0.85)'],
+            borderRadius: 8
+          }]
+        },
+        options: { plugins: { legend: { display: false } }, scales: { y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.05)' } }, x: { ticks: { color: '#94a3b8' }, grid: { display: false } } } }
+      });
+
+      document.getElementById('financeProductsTable').innerHTML = `
+        <table class="w-full text-left text-xs">
+          <thead><tr class="text-slate-400 border-b border-white/10"><th class="py-2.5">Ürün</th><th>Alış Maliyeti</th><th>Satış Fiyatı</th><th>Birim Kâr</th><th>Kâr %</th><th>Satılan</th><th>Toplam Net Ürün Kârı</th></tr></thead>
+          <tbody>
+            ${data.products.map(p => `
+              <tr class="border-b border-white/5">
+                <td class="py-2.5 font-semibold text-white">${p.title}</td>
+                <td class="text-slate-300">${p.cost_price.toFixed(2)} ₺</td>
+                <td class="text-white font-semibold">${p.price.toFixed(2)} ₺</td>
+                <td class="text-emerald-400 font-semibold">+${p.unit_profit.toFixed(2)} ₺</td>
+                <td><span class="px-2 py-0.5 rounded bg-violet-500/20 text-violet-300 font-bold">%${p.margin_pct}</span></td>
+                <td>${p.sold_qty} adet</td>
+                <td class="font-bold ${p.total_profit >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${p.total_profit.toFixed(2)} ₺</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+
+      document.getElementById('financeExpensesTable').innerHTML = data.expenses.length ? `
+        <table class="w-full text-left text-xs">
+          <thead><tr class="text-slate-400 border-b border-white/10"><th class="py-2.5">Gider</th><th>Kategori</th><th>Tutar (Çıktı)</th><th>Not</th><th>Tarih</th><th class="text-right">İşlem</th></tr></thead>
+          <tbody>
+            ${data.expenses.map(ex => `
+              <tr class="border-b border-white/5">
+                <td class="py-2.5 font-semibold text-white">${ex.title}</td>
+                <td>${ex.category}</td>
+                <td class="font-bold text-rose-400">-${ex.amount.toFixed(2)} ₺</td>
+                <td class="text-slate-400">${ex.note || '-'}</td>
+                <td class="text-slate-400">${ex.created_at}</td>
+                <td class="text-right"><button onclick="deleteExpense(${ex.id})" class="text-rose-400 hover:underline">Sil</button></td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      ` : `<div class="text-xs text-slate-400">Henüz gider kaydı eklenmemiş.</div>`;
+    }
+
+    async function addExpense(e) {
+      e.preventDefault();
+      await api('/api/admin/expenses', {
+        method: 'POST',
+        body: JSON.stringify({
+          title: document.getElementById('expTitle').value,
+          category: document.getElementById('expCat').value,
+          amount: parseFloat(document.getElementById('expAmount').value),
+          note: document.getElementById('expNote').value
+        })
+      });
+      e.target.reset();
+      toast('Gider kaydedildi!');
+      await loadFinance();
+    }
+    async function deleteExpense(id) {
+      await api(`/api/admin/expenses/${id}`, { method: 'DELETE' });
+      toast('Gider silindi.');
+      await loadFinance();
+    }
+    async function saveFinanceRules(e) {
+      e.preventDefault();
+      const res = await api('/api/admin/finance/auto-rules', {
+        method: 'POST',
+        body: JSON.stringify({
+          max_profit_pct: parseFloat(document.getElementById('ruleMaxProfit').value),
+          auto_pos_fee_pct: parseFloat(document.getElementById('rulePosFee').value)
+        })
+      });
+      toast(res.message);
+      await loadFinance();
+    }
+    function autoSuggestPrice() {
+      const cost = parseFloat(document.getElementById('pCostPrice').value || 0);
+      if (cost > 0) {
+        document.getElementById('pPrice').value = (cost * 1.30).toFixed(2);
+      }
+    }
+
+    initAdmin();
+  </script>
+</body>
+</html>

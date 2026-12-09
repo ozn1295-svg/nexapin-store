@@ -1,0 +1,17 @@
+BAŞLIK:
+NexaPin v1.0 | 7/24 Otomatik Teslimatlı EPIN, Dijital Ürün & Lisans Satış Scripti (Yapay Zeka + Kâr/Zarar + PayTR + Google Giriş)
+
+FİYAT: 500 TL - 750 TL (Açık Kaynak / Tam Kurulum)
+
+AÇIKLAMA:
+Dijital ürün, oyun EPIN'i, yapay zeka hesabı (ChatGPT Plus, Canva Pro vb.) ve yazılım lisansı satmak isteyenler için sıfırdan geliştirilmiş, modern, hızlı ve çok sayfalı satış scripti!
+
+ÖNE ÇIKAN ÖZELLİKLER:
+- 7/24 Otomatik Stoktan Teslimat: Ödeme anında veritabanındaki kod/hesap müşteriye anında teslim edilir.
+- Çok Sayfalı Modern Arayüz: Ana Sayfa, Ürün Detay (/urun/slug), Siparişlerim, Cüzdan, Blog & Rehberler, Destek Merkezi, SSS.
+- Yapay Zeka ile Ürün Oluşturma: Admin panelinde tek satır yazarak otomatik açıklama, kategori, görsel ve fiyat oluşturma.
+- Kâr / Zarar & Finans Paneli: Brüt ciro, ürün maliyeti, otomatik POS çıktısı (%2.5), işletme giderleri ve net kâr/zarar tablosu.
+- Maksimum Kâr Tavanı (%30): Ürün fiyatları alış maliyetine göre otomatik optimize edilebilir.
+- VIP Seviyeleri & Yetki Türleri: Standart, VIP Silver (%5), VIP Gold (%10), VIP Elmas (%15) + Süper Admin / Editör / Destek rolleri + Sistem Logları.
+- Hazır Entegrasyonlar: PayTR Sanal POS, Reloadly / EZPin / Kinguin / Turkpin Tedarikçi API, Google ile Giriş (OAuth 2.0) ve SMTP E-posta Teslimatı.
+- Tek Tıkla Kurulum: Python + FastAPI + SQLite altyapısı; ekstra veritabanı veya Node.js kurulumu gerektirmez (BASLAT.bat ile anında çalışır).
