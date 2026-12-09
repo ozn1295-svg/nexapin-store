@@ -112,6 +112,92 @@ def verify_paytr_callback(
     return hmac.compare_digest(expected, received_hash)
 
 
+# ---------------- Shopier Virtual POS ---------------- #
+
+
+def build_shopier_form_html(
+    settings: Dict[str, str],
+    order_id: str,
+    amount_tl: float,
+    buyer_name: str,
+    buyer_email: str,
+    callback_url: str,
+) -> str:
+    import html as html_lib
+    import secrets
+
+    api_key = settings.get("shopier_api_key", "").strip()
+    api_secret = settings.get("shopier_api_secret", "").strip()
+    if not (api_key and api_secret):
+        raise RuntimeError("Shopier API Key ve API Secret tanımlı değil.")
+
+    amount_str = f"{amount_tl:.2f}"
+    currency = "0"  # 0 = TRY
+    random_nr = str(secrets.randbelow(899999) + 100000)
+    data_str = f"{random_nr}{order_id}{amount_str}{currency}"
+    signature = base64.b64encode(
+        hmac.new(
+            api_secret.encode("utf-8"), data_str.encode("utf-8"), hashlib.sha256
+        ).digest()
+    ).decode("ascii")
+
+    fields = {
+        "API_key": api_key,
+        "website": "1",
+        "platform_order_id": order_id,
+        "total_order_value": amount_str,
+        "currency": currency,
+        "product_name": f"NexaPin Bakiye ({amount_str} TL)",
+        "buyer_name": buyer_name,
+        "buyer_surname": "Müşteri",
+        "buyer_email": buyer_email,
+        "buyer_phone": "05000000000",
+        "billing_address": "Türkiye",
+        "billing_city": "İstanbul",
+        "billing_country": "Türkiye",
+        "billing_postcode": "34000",
+        "shipping_address": "Türkiye",
+        "shipping_city": "İstanbul",
+        "shipping_country": "Türkiye",
+        "shipping_postcode": "34000",
+        "callback_url": callback_url,
+        "random_nr": random_nr,
+        "signature": signature,
+    }
+    inputs = "\n".join(
+        f'<input type="hidden" name="{html_lib.escape(k)}" value="{html_lib.escape(str(v))}" />'
+        for k, v in fields.items()
+    )
+    return f"""
+    <html><body style="background:#070b14;color:#fff;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;" onload="document.getElementById('shopier_form').submit();">
+      <div>Shopier güvenli ödeme sayfasına yönlendiriliyorsunuz...</div>
+      <form id="shopier_form" action="https://www.shopier.com/ShowProduct/api_pay4.php" method="POST">
+        {inputs}
+      </form>
+    </body></html>
+    """
+
+
+def verify_shopier_callback(
+    settings: Dict[str, str],
+    random_nr: str,
+    platform_order_id: str,
+    total_order_value: str,
+    currency: str,
+    received_signature: str,
+) -> bool:
+    api_secret = settings.get("shopier_api_secret", "").strip()
+    if not api_secret:
+        return False
+    data_str = f"{random_nr}{platform_order_id}{total_order_value}{currency}"
+    expected = base64.b64encode(
+        hmac.new(
+            api_secret.encode("utf-8"), data_str.encode("utf-8"), hashlib.sha256
+        ).digest()
+    ).decode("ascii")
+    return hmac.compare_digest(expected, received_signature)
+
+
 # ---------------- SMTP Email Delivery ---------------- #
 
 

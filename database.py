@@ -243,6 +243,8 @@ def init_db() -> None:
         "gemini_api_key": "",
         "google_client_id": "",
         "google_client_secret": "",
+        "shopier_api_key": "",
+        "shopier_api_secret": "",
     }
     for k, v in default_settings.items():
         cur.execute(

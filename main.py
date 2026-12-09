@@ -20,6 +20,7 @@ from auth import (
 )
 from database import get_db, init_db, utc_now
 from integrations import (
+    build_shopier_form_html,
     create_paytr_token,
     fetch_supplier_keys,
     generate_product_with_ai,
@@ -27,6 +28,7 @@ from integrations import (
     send_order_email,
     test_supplier_connection,
     verify_paytr_callback,
+    verify_shopier_callback,
 )
 from seed import seed_blog_posts, seed_demo_data, seed_finance_defaults
 
@@ -978,6 +980,108 @@ def paytr_callback(
     return "OK"
 
 
+# ---------------- Shopier Virtual POS Endpoints ---------------- #
+
+
+@app.post("/api/payments/shopier/init")
+def shopier_init(
+    data: PaytrInitIn, request: Request, user: dict = Depends(get_current_user)
+):
+    conn = get_db()
+    settings = get_settings_dict(conn)
+    if not (
+        settings.get("shopier_api_key", "").strip()
+        and settings.get("shopier_api_secret", "").strip()
+    ):
+        conn.close()
+        return {
+            "mode": "demo",
+            "message": "Shopier API Key ve Secret girilmediği için test/demo modu aktif.",
+        }
+
+    order_id = f"SHP{user['id']}T{secrets.token_hex(4).upper()}"
+    conn.execute(
+        """
+        INSERT INTO wallet_transactions (user_id, amount, tx_type, payment_method, status, note, created_at)
+        VALUES (?, ?, 'deposit', 'Shopier', 'pending', ?, ?)
+        """,
+        (user["id"], round(data.amount, 2), order_id, utc_now()),
+    )
+    conn.commit()
+    conn.close()
+    return {"mode": "live", "pay_url": f"/api/payments/shopier/pay/{order_id}"}
+
+
+@app.get("/api/payments/shopier/pay/{order_id}", response_class=HTMLResponse)
+def shopier_pay_redirect(order_id: str, request: Request):
+    conn = get_db()
+    tx = conn.execute(
+        "SELECT w.*, u.username, u.email FROM wallet_transactions w JOIN users u ON u.id = w.user_id WHERE w.note = ? AND w.status = 'pending'",
+        (order_id,),
+    ).fetchone()
+    if not tx:
+        conn.close()
+        raise HTTPException(status_code=404, detail="Ödeme kaydı bulunamadı.")
+    settings = get_settings_dict(conn)
+    conn.close()
+    base_url = str(request.base_url).rstrip("/")
+    html = build_shopier_form_html(
+        settings=settings,
+        order_id=order_id,
+        amount_tl=tx["amount"],
+        buyer_name=tx["username"],
+        buyer_email=tx["email"],
+        callback_url=f"{base_url}/api/payments/shopier/callback",
+    )
+    return HTMLResponse(content=html)
+
+
+@app.post("/api/payments/shopier/callback")
+def shopier_callback(
+    status: str = Form(...),
+    platform_order_id: str = Form(...),
+    random_nr: str = Form(...),
+    total_order_value: str = Form(...),
+    currency: str = Form("0"),
+    signature: str = Form(...),
+):
+    conn = get_db()
+    settings = get_settings_dict(conn)
+    if not verify_shopier_callback(
+        settings, random_nr, platform_order_id, total_order_value, currency, signature
+    ):
+        conn.close()
+        raise HTTPException(status_code=403, detail="Shopier imza doğrulaması başarısız.")
+
+    cur = conn.cursor()
+    cur.execute("BEGIN IMMEDIATE")
+    tx = cur.execute(
+        "SELECT * FROM wallet_transactions WHERE note = ? AND tx_type = 'deposit'",
+        (platform_order_id,),
+    ).fetchone()
+    if tx and tx["status"] == "pending":
+        if status.lower() == "success":
+            cur.execute(
+                "UPDATE wallet_transactions SET status = 'approved' WHERE id = ?",
+                (tx["id"],),
+            )
+            cur.execute(
+                "UPDATE users SET balance = ROUND(balance + ?, 2) WHERE id = ?",
+                (tx["amount"], tx["user_id"]),
+            )
+        else:
+            cur.execute(
+                "UPDATE wallet_transactions SET status = 'rejected' WHERE id = ?",
+                (tx["id"],),
+            )
+    conn.commit()
+    conn.close()
+    return RedirectResponse(
+        url="/cuzdan?payment=" + ("ok" if status.lower() == "success" else "fail"),
+        status_code=302,
+    )
+
+
 # ---------------- Customer Support Tickets ---------------- #
 
 
@@ -1786,6 +1890,8 @@ def admin_get_integrations(admin: dict = Depends(require_admin)):
         "gemini_api_key",
         "google_client_id",
         "google_client_secret",
+        "shopier_api_key",
+        "shopier_api_secret",
     ]
     return {"integrations": {k: s.get(k, "") for k in keys}}
 

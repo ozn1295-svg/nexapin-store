@@ -1264,6 +1264,16 @@
           </div>
           <div class="pt-3 border-t border-white/10 space-y-2">
             <div class="flex flex-wrap items-center justify-between gap-2">
+              <h4 class="font-bold text-white text-xs">Shopier Sanal POS (0 TL Aylık Ücret • Sadece Satışta Komisyon)</h4>
+              <span class="text-[11px] text-slate-400">Callback URL: <code class="text-cyan-300">${window.location.origin}/api/payments/shopier/callback</code></span>
+            </div>
+            <div class="grid sm:grid-cols-2 gap-3">
+              <div><label class="block text-xs text-slate-400 mb-1">Shopier API Key (API Kullanıcı)</label><input name="shopier_api_key" value="${v.shopier_api_key || ''}" class="w-full bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white" /></div>
+              <div><label class="block text-xs text-slate-400 mb-1">Shopier API Secret (API Şifre)</label><input name="shopier_api_secret" type="password" value="${v.shopier_api_secret || ''}" class="w-full bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white" /></div>
+            </div>
+          </div>
+          <div class="pt-3 border-t border-white/10 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
               <h4 class="font-bold text-white text-xs">Google OAuth 2.0 (Google ile Giriş / Kayıt)</h4>
               <span class="text-[11px] text-slate-400">Redirect URI: <code class="text-cyan-300">${window.location.origin}/api/auth/google/callback</code></span>
             </div>
