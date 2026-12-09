@@ -1247,6 +1247,8 @@
             <div>
               <label class="block text-xs text-slate-400 mb-1">Tedarikçi Sağlayıcı</label>
               <select name="supplier_provider" onchange="applySupplierPreset(this.value)" class="w-full bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white">
+                <option value="foxreload" ${v.supplier_provider === 'foxreload' ? 'selected' : ''}>FoxReload API (Şirketsiz, 160K+ Ürün)</option>
+                <option value="codeswholesale" ${v.supplier_provider === 'codeswholesale' ? 'selected' : ''}>CodesWholesale (Avrupa Toptan Key)</option>
                 <option value="reloadly_sandbox" ${v.supplier_provider === 'reloadly_sandbox' ? 'selected' : ''}>Reloadly Sandbox (Ücretsiz Test)</option>
                 <option value="reloadly_live" ${v.supplier_provider === 'reloadly_live' ? 'selected' : ''}>Reloadly Live (0$ Aylık, Toptan İndirim)</option>
                 <option value="ezpin" ${v.supplier_provider === 'ezpin' ? 'selected' : ''}>EZPin API v2 (B2B Toptan PIN)</option>
@@ -1299,6 +1301,8 @@
 
     function applySupplierPreset(val) {
       const urls = {
+        foxreload: 'https://public-api.foxreload.com',
+        codeswholesale: 'https://api.codeswholesale.com/v2',
         reloadly_sandbox: 'https://giftcards-sandbox.reloadly.com',
         reloadly_live: 'https://giftcards.reloadly.com',
         ezpin: 'https://api.ezpin.com/vendors/v2',

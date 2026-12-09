@@ -282,6 +282,27 @@ def test_supplier_connection(settings: Dict[str, str]) -> str:
     if not (api_url and api_key):
         raise RuntimeError("Lütfen önce Tedarikçi API URL ve API Key / Token alanlarını doldurup kaydedin.")
 
+    if provider == "foxreload" or "foxreload.com" in api_url:
+        req = urllib.request.Request(
+            f"{api_url}/api/access/me",
+            headers={"X-API-Key": api_key, "Accept": "application/json"},
+            method="GET",
+        )
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            me = json.loads(resp.read().decode("utf-8"))
+        bal_req = urllib.request.Request(
+            f"{api_url}/api/access/me/balances/",
+            headers={"X-API-Key": api_key, "Accept": "application/json"},
+            method="GET",
+        )
+        try:
+            with urllib.request.urlopen(bal_req, timeout=10) as bresp:
+                bals = json.loads(bresp.read().decode("utf-8"))
+                bal_str = f" • Bakiye: {bals}"
+        except Exception:
+            bal_str = ""
+        return f"FoxReload bağlantısı başarılı! Hesap: {me.get('email', 'OK')}{bal_str}"
+
     if provider.startswith("reloadly") or "reloadly.com" in api_url:
         token = _get_reloadly_token(api_url, api_key)
         req = urllib.request.Request(
@@ -316,6 +337,27 @@ def fetch_supplier_keys(
         raise RuntimeError(
             "Tedarikçi API ayarları (URL / API Key) tanımlı değil. Admin -> Entegrasyonlar kısmından ekleyin."
         )
+
+    if provider == "foxreload" or "foxreload.com" in api_url:
+        req = urllib.request.Request(
+            f"{api_url}/api/access/me",
+            headers={"X-API-Key": api_key, "Accept": "application/json"},
+            method="GET",
+        )
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            me = json.loads(resp.read().decode("utf-8"))
+        bal_req = urllib.request.Request(
+            f"{api_url}/api/access/me/balances/",
+            headers={"X-API-Key": api_key, "Accept": "application/json"},
+            method="GET",
+        )
+        try:
+            with urllib.request.urlopen(bal_req, timeout=10) as bresp:
+                bals = json.loads(bresp.read().decode("utf-8"))
+                bal_str = f" • Bakiye: {bals}"
+        except Exception:
+            bal_str = ""
+        return f"FoxReload bağlantısı başarılı! Hesap: {me.get('email', 'OK')}{bal_str}"
 
     if provider.startswith("reloadly") or "reloadly.com" in api_url:
         token = _get_reloadly_token(api_url, api_key)
