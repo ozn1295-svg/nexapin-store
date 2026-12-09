@@ -146,25 +146,6 @@ def seed_demo_data() -> None:
         pid = cur.lastrowid
         prod_ids.append((pid, title, slug))
 
-        # Seed 8 realistic stock keys per product
-        for i in range(8):
-            if "valorant" in slug:
-                key_val = f"RA-{secrets.token_hex(2).upper()}-{secrets.token_hex(2).upper()}-{secrets.token_hex(2).upper()}-VP"
-            elif "steam" in slug:
-                key_val = f"STM-{secrets.token_hex(2).upper()}-{secrets.token_hex(2).upper()}-{secrets.token_hex(2).upper()}"
-            elif "chatgpt" in slug:
-                key_val = f"gptuser{i+1}@nexamail.io:Pass#{secrets.token_hex(3)}"
-            elif "canva" in slug:
-                key_val = f"https://canva.com/brand/join?token={secrets.token_hex(8)}"
-            elif "windows" in slug:
-                key_val = "-".join(secrets.token_hex(2).upper() + "X" for _ in range(5))
-            else:
-                key_val = f"NXP-{secrets.token_hex(3).upper()}-{secrets.token_hex(3).upper()}"
-            cur.execute(
-                "INSERT INTO product_keys (product_id, key_value, is_sold, created_at) VALUES (?, ?, 0, ?)",
-                (pid, key_val, now),
-            )
-
     # 4. Coupons
     cur.execute(
         "INSERT INTO coupons (code, discount_percent, max_uses, used_count, is_active) VALUES ('NEXA15', 15, 500, 12, 1)"

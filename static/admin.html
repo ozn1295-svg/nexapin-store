@@ -253,7 +253,10 @@
       <div id="tab-products" class="hidden space-y-6">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <h2 class="text-xl font-bold text-white">Ürün &amp; Otomatik Stok Yönetimi</h2>
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="resetAllStock()" class="px-3.5 py-2.5 rounded-xl bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/30 text-rose-300 text-xs font-semibold flex items-center gap-1.5">
+              <i data-lucide="trash-2" class="w-4 h-4"></i> Stokları Sıfırla
+            </button>
             <button onclick="document.getElementById('aiProductBar').classList.toggle('hidden')" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-600 to-violet-600 hover:from-cyan-500 hover:to-violet-500 text-sm font-semibold text-white flex items-center gap-2 shadow-lg shadow-violet-600/20">
               <i data-lucide="sparkles" class="w-4 h-4"></i> Yapay Zeka ile Ürün Ekle
             </button>
@@ -804,6 +807,13 @@
       if (!confirm('Bu ürünü silmek istediğinize emin misiniz?')) return;
       await api(`/api/admin/products/${id}`, { method: 'DELETE' });
       toast('Ürün silindi.');
+      await loadAdminProducts();
+    }
+
+    async function resetAllStock() {
+      if (!confirm('Satılmamış TÜM stok kodları silinecek. Emin misiniz?')) return;
+      const res = await api('/api/admin/products/reset-stock', { method: 'POST' });
+      toast(res.message);
       await loadAdminProducts();
     }
 

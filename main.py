@@ -1238,6 +1238,18 @@ def admin_delete_product(product_id: int, admin: dict = Depends(require_admin)):
     return {"message": "Ürün silindi."}
 
 
+@app.post("/api/admin/products/reset-stock")
+def admin_reset_all_stock(admin: dict = Depends(require_admin)):
+    conn = get_db()
+    cur = conn.cursor()
+    cur.execute("DELETE FROM product_keys WHERE is_sold = 0")
+    deleted = cur.rowcount
+    conn.commit()
+    conn.close()
+    log_activity(admin["username"], "YÖNETİM", f"Tüm satılmamış stoklar sıfırlandı ({deleted} adet)")
+    return {"deleted": deleted, "message": f"Tüm stoklar sıfırlandı ({deleted} adet demo/eski kod silindi)."}
+
+
 @app.get("/api/admin/products/{product_id}/keys")
 def admin_get_keys(product_id: int, admin: dict = Depends(require_admin)):
     conn = get_db()
