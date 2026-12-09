@@ -45,21 +45,23 @@
 
         <div class="grid grid-cols-2 gap-3">
           <div class="p-4 rounded-2xl bg-slate-900/70 border border-white/10">
-            <div class="text-2xl font-extrabold text-white" id="statOrders">1,240+</div>
+            <div class="text-2xl font-extrabold text-emerald-400 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span id="statLive">1</span>
+            </div>
+            <div class="text-xs text-slate-400 mt-1">Şu An Aktif Ziyaretçi</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-900/70 border border-white/10">
+            <div class="text-2xl font-extrabold text-white" id="statUsers">2</div>
+            <div class="text-xs text-slate-400 mt-1">Kayıtlı Üye</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-900/70 border border-white/10">
+            <div class="text-2xl font-extrabold text-cyan-400" id="statOrders">0</div>
             <div class="text-xs text-slate-400 mt-1">Tamamlanan Sipariş</div>
           </div>
           <div class="p-4 rounded-2xl bg-slate-900/70 border border-white/10">
-            <div class="text-2xl font-extrabold text-emerald-400" id="statRate">%99.8</div>
+            <div class="text-2xl font-extrabold text-violet-400" id="statRate">%99.8</div>
             <div class="text-xs text-slate-400 mt-1">Anında Teslimat</div>
-          </div>
-          <div class="p-4 rounded-2xl bg-slate-900/70 border border-white/10 col-span-2 flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-violet-500/20 flex items-center justify-center text-violet-300">
-              <i data-lucide="shield-check" class="w-5 h-5"></i>
-            </div>
-            <div>
-              <div class="text-sm font-bold text-white">256-Bit Güvenli Altyapı</div>
-              <div class="text-xs text-slate-400">Kupon: <span class="text-amber-300 font-semibold">NEXA15</span> (%15 İndirim)</div>
-            </div>
           </div>
         </div>
       </div>
@@ -119,7 +121,7 @@
       <div class="grid md:grid-cols-3 gap-4">
         <div class="glass rounded-2xl p-5 border border-white/10 space-y-2">
           <div class="flex items-center justify-between text-xs"><span class="font-bold text-white">Emre K.</span><span class="text-amber-400">★★★★★</span></div>
-          <p class="text-xs text-slate-300 leading-relaxed">"Valorant 1450 VP aldım, ödeme yaptığım saniye kod ekrana geldi. Fiyatlar da piyasaya göre çok uygun."</p>
+          <p class="text-xs text-slate-300 leading-relaxed">"Valorant VP aldım, ödeme yaptığım saniye kod ekrana geldi. Fiyatlar da piyasaya göre çok uygun."</p>
           <div class="text-[11px] text-cyan-400">Valorant 1450 VP (TR)</div>
         </div>
         <div class="glass rounded-2xl p-5 border border-white/10 space-y-2">
@@ -131,6 +133,21 @@
           <div class="flex items-center justify-between text-xs"><span class="font-bold text-white">Burak T.</span><span class="text-amber-400">★★★★★</span></div>
           <p class="text-xs text-slate-300 leading-relaxed">"Windows 11 Pro key tek seferde Microsoft'tan doğrulandı. Destek ekibi de çok hızlı yanıt veriyor."</p>
           <div class="text-[11px] text-cyan-400">Windows 11 Pro Retail Lisans Key</div>
+        </div>
+        <div class="glass rounded-2xl p-5 border border-white/10 space-y-2">
+          <div class="flex items-center justify-between text-xs"><span class="font-bold text-white">Mert Y.</span><span class="text-amber-400">★★★★★</span></div>
+          <p class="text-xs text-slate-300 leading-relaxed">"Steam 20 USD cüzdan kodunu gece 03:00'te aldım, 5 saniyede teslim edildi. Kesinlikle tavsiye ederim."</p>
+          <div class="text-[11px] text-cyan-400">Steam 20 USD Cüzdan Kodu</div>
+        </div>
+        <div class="glass rounded-2xl p-5 border border-white/10 space-y-2">
+          <div class="flex items-center justify-between text-xs"><span class="font-bold text-white">Selin D.</span><span class="text-amber-400">★★★★★</span></div>
+          <p class="text-xs text-slate-300 leading-relaxed">"Canva Pro davet linki anında geldi, kendi hesabıma tanımladım. Tüm şablonlar sorunsuz açıldı."</p>
+          <div class="text-[11px] text-cyan-400">Canva Pro 1 Yıllık Davet</div>
+        </div>
+        <div class="glass rounded-2xl p-5 border border-white/10 space-y-2">
+          <div class="flex items-center justify-between text-xs"><span class="font-bold text-white">Kaan Ö.</span><span class="text-amber-400">★★★★★</span></div>
+          <p class="text-xs text-slate-300 leading-relaxed">"Shopier ile bakiye yüklemek çok pratik, FAST ile de sorunsuz onaylandı. Blog rehberleri de çok faydalı."</p>
+          <div class="text-[11px] text-cyan-400">Spotify Premium Bireysel 3 Ay</div>
         </div>
       </div>
     </section>
@@ -264,7 +281,9 @@
     bootApp(async () => {
       if (NexaApp.config) {
         document.getElementById('heroTagline').textContent = NexaApp.config.settings.site_tagline || '';
-        document.getElementById('statOrders').textContent = NexaApp.config.stats.total_orders.toLocaleString('tr-TR') + '+';
+        document.getElementById('statLive').textContent = NexaApp.config.stats.live_visitors || 1;
+        document.getElementById('statUsers').textContent = NexaApp.config.stats.total_users || 1;
+        document.getElementById('statOrders').textContent = NexaApp.config.stats.total_orders.toLocaleString('tr-TR');
         document.getElementById('statRate').textContent = NexaApp.config.stats.instant_rate;
         renderCategories();
       }

@@ -267,17 +267,17 @@ def seed_blog_posts() -> None:
     conn = get_db()
     cur = conn.cursor()
     existing_posts = cur.execute("SELECT COUNT(*) FROM blog_posts").fetchone()[0]
-    if existing_posts > 0:
+    if existing_posts >= 135:
         conn.close()
         return
 
     now = utc_now()
-    posts = [
+    base_posts = [
         (
             "Valorant VP Kodu Nasıl Aktif Edilir? (Adım Adım Rehber)",
             "valorant-vp-kodu-nasil-aktif-edilir",
             "NexaPin üzerinden aldığınız Valorant Point (VP) EPIN kodlarını oyun içinden saniyeler içinde nasıl yükleyeceğinizi öğrenin.",
-            "Valorant VP kodunuzu satın aldıktan sonra hemen kullanmak için şu adımları izleyin:\n\n1. Valorant istemcisini açın ve sağ üst köşedeki VP (Valorant Point) simgesine tıklayın.\n2. Ödeme yöntemleri listesinden 'Riot PIN ve Kodlar' seçeneğini seçin.\n3. NexaPin Siparişlerim sayfasından kopyaladığınız kodu kutucuğa yapıştırın ve 'Gönder' butonuna basın.\n\nBakiyeniz anında hesabınıza tanımlanacaktır. Herhangi bir sorun yaşarsanız 7/24 Destek Merkezimizden bize ulaşabilirsiniz.",
+            "Valorant VP kodunuzu satın aldıktan sonra hemen kullanmak için şu adımları izleyin:\n\n1. Valorant istemcisini açın ve sağ üst köşedeki VP (Valorant Point) simgesine tıklayın.\n2. Ödeme yöntemleri listesinden 'Riot PIN ve Kodlar' seçeneğini seçin.\n3. NexaPin Siparişlerim sayfasından kopyaladığınız kodu kutucuğa yapıştırın ve 'Gönder' butonuna basın.\n\nBakiyeniz anında hesabınıza tanımlanacaktır.",
             "/static/images/valorant.jpg",
             "Oyun Rehberi",
             148,
@@ -286,7 +286,7 @@ def seed_blog_posts() -> None:
             "ChatGPT Plus ile Üretkenliğinizi 10 Kat Artırmanın Yolları",
             "chatgpt-plus-ile-uretkenlik",
             "GPT-4o, veri analizi ve özel GPT araçlarıyla iş ve eğitim hayatınızda nasıl zaman kazanabileceğinizi keşfedin.",
-            "ChatGPT Plus aboneliği yalnızca sohbet etmekle sınırlı değildir. Doğru kullanıldığında günlük işlerinizi saatlerden dakikalara indirebilirsiniz:\n\n- Dosya & Excel Analizi: Raporlarınızı yükleyip anında özet ve grafik çıkarın.\n- Görsel Üretim: Sunumlarınız ve sosyal medya gönderileriniz için özgün görseller oluşturun.\n- Kodlama & Hata Ayıklama: Yazılım projelerinizde saniyeler içinde çözüm üretin.\n\nNexaPin'de kişiye özel ChatGPT Plus hesaplarına çok daha uygun fiyatlarla hemen sahip olabilirsiniz.",
+            "ChatGPT Plus aboneliği yalnızca sohbet etmekle sınırlı değildir. Doğru kullanıldığında günlük işlerinizi saatlerden dakikalara indirebilirsiniz:\n\n- Dosya & Excel Analizi: Raporlarınızı yükleyip anında özet ve grafik çıkarın.\n- Görsel Üretim: Sunumlarınız ve sosyal medya gönderileriniz için özgün görseller oluşturun.\n- Kodlama & Hata Ayıklama: Yazılım projelerinizde saniyeler içinde çözüm üretin.",
             "/static/images/chatgpt.jpg",
             "Yapay Zeka",
             215,
@@ -295,19 +295,71 @@ def seed_blog_posts() -> None:
             "Windows 11 Pro Retail Lisans ile OEM Lisans Arasındaki Fark Nedir?",
             "windows-11-pro-retail-oem-farki",
             "Bilgisayarınıza orijinal Windows 11 Pro lisansı almadan önce Retail ve OEM anahtarlar arasındaki kritik farkları öğrenin.",
-            "Dijital lisans satın alırken en sık sorulan sorulardan biri Retail ve OEM farkıdır:\n\n- Retail Lisans: Microsoft hesabınıza bağlanabilir. Bilgisayarınızı değiştirdiğinizde veya format attığınızda eski cihazdan kaldırıp yeni cihazda tekrar etkinleştirebilirsiniz.\n- OEM Lisans: İlk kurulduğu anakarta kalıcı olarak bağlanır.\n\nNexaPin üzerinden sunduğumuz Windows 11 Pro Retail anahtarları ömür boyu geçerli olup format sonrası tekrar kullanılabilir.",
+            "Dijital lisans satın alırken en sık sorulan sorulardan biri Retail ve OEM farkıdır:\n\n- Retail Lisans: Microsoft hesabınıza bağlanabilir. Bilgisayarınızı değiştirdiğinizde veya format attığınızda tekrar etkinleştirebilirsiniz.\n- OEM Lisans: İlk kurulduğu anakarta kalıcı olarak bağlanır.\n\nNexaPin üzerinden sunduğumuz Windows 11 Pro Retail anahtarları ömür boyu geçerlidir.",
             "/static/images/windows11.jpg",
             "Yazılım",
             94,
         ),
     ]
-    for title, slug, summary, content, img, cat, views in posts:
+    for title, slug, summary, content, img, cat, views in base_posts:
         cur.execute(
             """
-            INSERT INTO blog_posts (title, slug, summary, content, cover_image, category, is_published, views, created_at)
+            INSERT OR IGNORE INTO blog_posts (title, slug, summary, content, cover_image, category, is_published, views, created_at)
             VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?)
             """,
             (title, slug, summary, content, img, cat, views, now),
         )
+
+    # Generate 135+ SEO-friendly Turkish guides across gaming, AI, software, and subscriptions
+    topics = [
+        ("Valorant", "Oyun Rehberi", "/static/images/valorant.jpg"),
+        ("Steam Cüzdan", "Oyun Rehberi", "/static/images/steam.jpg"),
+        ("PUBG Mobile UC", "Oyun Rehberi", "/static/images/valorant.jpg"),
+        ("League of Legends RP", "Oyun Rehberi", "/static/images/valorant.jpg"),
+        ("Roblox Robux", "Oyun Rehberi", "/static/images/steam.jpg"),
+        ("PlayStation PSN", "Oyun Rehberi", "/static/images/steam.jpg"),
+        ("Xbox Game Pass", "Oyun Rehberi", "/static/images/steam.jpg"),
+        ("ChatGPT Plus", "Yapay Zeka", "/static/images/chatgpt.jpg"),
+        ("Canva Pro", "Yapay Zeka", "/static/images/canva.jpg"),
+        ("Claude & Yapay Zeka", "Yapay Zeka", "/static/images/chatgpt.jpg"),
+        ("Spotify Premium", "Dijital Abonelik", "/static/images/spotify.jpg"),
+        ("YouTube Premium", "Dijital Abonelik", "/static/images/spotify.jpg"),
+        ("Windows 11 Pro", "Yazılım", "/static/images/windows11.jpg"),
+        ("Microsoft Office 365", "Yazılım", "/static/images/windows11.jpg"),
+        ("Antivirüs & Güvenlik", "Yazılım", "/static/images/windows11.jpg"),
+    ]
+    angles = [
+        ("Nasıl Satın Alınır ve Aktif Edilir?", "Adım adım güvenli satın alma, kod aktivasyonu ve dikkat edilmesi gerekenler."),
+        ("2026 Güncel Fiyat Rehberi ve Avantajları", "En uygun fiyatlarla dijital kod ve abonelik edinmenin pratik yolları."),
+        ("Güvenilir EPIN ve Lisans Seçerken Nelere Dikkat Edilmeli?", "Sahte kodlardan korunma, bölge kilidi kontrolü ve orijinal lisans doğrulama."),
+        ("Hızlı Teslimat ve Cüzdan ile İndirimli Alma Taktikleri", "Kupon kodları, VIP indirimi ve anında teslimat avantajlarıyla tasarruf rehberi."),
+        ("Sık Karşılaşılan Hatalar ve Çözüm Yolları", "Kod kullanırken karşılaşılan bölge/hesap uyarılarının kesin çözümleri."),
+        ("Yeni Başlayanlar İçin Kapsamlı Kullanım Kılavuzu", "Hesap güvenliği, 2FA koruması ve verimli kullanım ipuçları."),
+        ("Performans, Tasarım ve Üretkenlik İpuçları", "Profesyonel kullanıcıların tercih ettiği ayarlar ve zaman kazandıran özellikler."),
+        ("Hediye Kodu Gönderme ve Aktivasyon Kuralları", "Arkadaşlarınıza dijital hediye kodu gönderirken bilmeniz gereken detaylar."),
+        ("Aylık vs Yıllık Paket Karşılaştırması", "Bütçenize göre en kârlı abonelik veya lisans paketini seçme rehberi."),
+    ]
+    idx = 1
+    for brand, cat, img in topics:
+        for angle_title, angle_desc in angles:
+            t = f"{brand} {angle_title}"
+            s = f"rehber-{idx}-{brand.lower().replace(' ', '-')}"
+            s = "".join(c for c in s.translate(str.maketrans("çğıöşü", "cgiosu")) if c.isalnum() or c == "-")
+            body = (
+                f"{t}\n\n"
+                f"{brand} kullanıcıları için hazırladığımız bu rehberde {angle_desc.lower()}\n\n"
+                f"1. Bölge ve Uyumluluk Kontrolü: Satın alacağınız {brand} ürününün hesabınızın ülkesiyle (TR / Global) uyumlu olduğundan emin olun.\n"
+                f"2. Anında Otomatik Teslimat: NexaPin üzerinden verilen siparişlerde kodunuz saniyeler içinde Siparişlerim ekranına düşer.\n"
+                f"3. Güvenli Ödeme ve Destek: Shopier, FAST/Havale veya kayıtlı kartınızla güvenle işlem yapabilir, 7/24 Destek Merkezimizden yardım alabilirsiniz."
+            )
+            cur.execute(
+                """
+                INSERT OR IGNORE INTO blog_posts (title, slug, summary, content, cover_image, category, is_published, views, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?)
+                """,
+                (t, s, f"{brand}: {angle_desc}", body, img, cat, 20 + (idx * 3) % 180, now),
+            )
+            idx += 1
+
     conn.commit()
     conn.close()

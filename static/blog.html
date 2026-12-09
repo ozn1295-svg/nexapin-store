@@ -16,22 +16,30 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8">
-    <div class="flex flex-wrap items-center justify-between gap-4 mb-8">
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 space-y-6">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
       <div>
         <h1 class="text-3xl font-extrabold text-white">Blog &amp; Kullanım Rehberleri</h1>
-        <p class="text-sm text-slate-400 mt-1">Oyun EPIN aktivasyonları, yapay zeka ipuçları ve yazılım lisans rehberleri.</p>
+        <p id="blogCountLabel" class="text-sm text-slate-400 mt-1">Oyun EPIN aktivasyonları, yapay zeka ipuçları ve yazılım lisans rehberleri.</p>
       </div>
-      <div class="flex gap-2" id="blogCats"></div>
+      <div class="relative w-full md:w-72">
+        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+        <input id="blogSearch" type="text" placeholder="Rehber ara (ör: Valorant, Steam)..." oninput="currentPage=1;renderPosts()"
+          class="w-full bg-slate-900 border border-white/10 rounded-xl pl-10 pr-4 py-2 text-sm text-white" />
+      </div>
     </div>
 
+    <div class="flex flex-wrap gap-2" id="blogCats"></div>
     <div id="blogGrid" class="grid grid-cols-1 md:grid-cols-3 gap-6"></div>
+    <div id="blogPager" class="flex items-center justify-center gap-2 pt-4"></div>
   </main>
 
   <script src="/static/app.js"></script>
   <script>
     let allPosts = [];
     let activeCat = 'all';
+    let currentPage = 1;
+    const perPage = 12;
 
     function renderCats() {
       const cats = ['all', ...new Set(allPosts.map(p => p.category))];
@@ -44,18 +52,34 @@
 
     function filterBlog(cat) {
       activeCat = cat;
+      currentPage = 1;
       renderCats();
       renderPosts();
     }
 
+    function goPage(p) {
+      currentPage = p;
+      renderPosts();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
     function renderPosts() {
-      const list = activeCat === 'all' ? allPosts : allPosts.filter(p => p.category === activeCat);
+      const q = (document.getElementById('blogSearch')?.value || '').trim().toLowerCase();
+      let list = activeCat === 'all' ? allPosts : allPosts.filter(p => p.category === activeCat);
+      if (q) list = list.filter(p => p.title.toLowerCase().includes(q) || p.summary.toLowerCase().includes(q));
+
+      document.getElementById('blogCountLabel').textContent = `Toplam ${list.length} rehber ve blog yazısı listeleniyor.`;
+      const totalPages = Math.max(1, Math.ceil(list.length / perPage));
+      if (currentPage > totalPages) currentPage = totalPages;
+      const slice = list.slice((currentPage - 1) * perPage, currentPage * perPage);
+
       const grid = document.getElementById('blogGrid');
-      if (!list.length) {
-        grid.innerHTML = `<div class="col-span-full text-center py-12 text-slate-400">Henüz blog yazısı bulunmuyor.</div>`;
+      if (!slice.length) {
+        grid.innerHTML = `<div class="col-span-full text-center py-12 text-slate-400">Aramanıza uygun blog yazısı bulunmuyor.</div>`;
+        document.getElementById('blogPager').innerHTML = '';
         return;
       }
-      grid.innerHTML = list.map(p => `
+      grid.innerHTML = slice.map(p => `
         <a href="/blog/${p.slug}" class="glass rounded-2xl overflow-hidden border border-white/10 card-hover flex flex-col">
           <div class="relative h-48 bg-slate-900 overflow-hidden">
             <img src="${p.cover_image}" alt="${p.title}" class="w-full h-full object-cover opacity-85" />
@@ -74,6 +98,16 @@
           </div>
         </a>
       `).join('');
+
+      const pager = document.getElementById('blogPager');
+      if (totalPages <= 1) { pager.innerHTML = ''; }
+      else {
+        let btns = '';
+        for (let i = 1; i <= totalPages; i++) {
+          btns += `<button onclick="goPage(${i})" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${i === currentPage ? 'bg-violet-600 text-white' : 'bg-slate-900 text-slate-300 border border-white/10 hover:bg-slate-800'}">${i}</button>`;
+        }
+        pager.innerHTML = btns;
+      }
       lucide.createIcons();
     }
 

@@ -39,11 +39,75 @@ app = FastAPI(title="NexaPin Digital Store API", version="1.0.0")
 
 
 @app.on_event("startup")
-def on_startup() -> None:
+async def on_startup() -> None:
+    import asyncio
+
     init_db()
     seed_demo_data()
     seed_blog_posts()
     seed_finance_defaults()
+    asyncio.create_task(_foxreload_auto_sync_loop())
+
+
+async def _foxreload_auto_sync_loop() -> None:
+    import asyncio
+
+    while True:
+        await asyncio.sleep(1800)  # Every 30 minutes
+        try:
+            _run_foxreload_sync_internal()
+        except Exception:
+            pass
+
+
+def _run_foxreload_sync_internal() -> int:
+    import urllib.parse
+    import urllib.request
+
+    conn = get_db()
+    s = get_settings_dict(conn)
+    api_url = s.get("supplier_api_url", "").strip().rstrip("/") or "https://public-api.foxreload.com"
+    api_key = s.get("supplier_api_key", "").strip()
+    if not api_key or "foxreload" not in (s.get("supplier_provider", "") + api_url):
+        conn.close()
+        return 0
+
+    usd_try = 36.0
+    max_pct = min(float(s.get("max_profit_pct", "25") or 25), 30.0)
+    mapping = {
+        "steam-20-usd": "Steam Wallet 20",
+        "chatgpt-plus-1-ay": "ChatGPT Plus",
+        "spotify-premium-3-ay": "Spotify Gift Card",
+        "windows-11-pro-key": "Windows 11",
+        "valorant-1450-vp": "Valorant",
+    }
+    updated = 0
+    for slug, q in mapping.items():
+        try:
+            url = f"{api_url}/api/products/search?query={urllib.parse.quote(q)}&withStockOnly=true&limit=1"
+            req = urllib.request.Request(
+                url,
+                headers={"X-API-Key": api_key, "X-Currency": "usd", "Accept": "application/json"},
+            )
+            with urllib.request.urlopen(req, timeout=10) as r:
+                items = json.loads(r.read().decode("utf-8"))
+            if items:
+                it = items[0]
+                usd_price = float(it.get("price") or 0)
+                if usd_price > 0:
+                    cost_tl = round(usd_price * usd_try, 2)
+                    sale_tl = round(cost_tl * (1.0 + max_pct / 100.0), 2)
+                    old_tl = round(sale_tl * 1.25, 2)
+                    conn.execute(
+                        "UPDATE products SET cost_price = ?, price = ?, old_price = ?, supplier_product_id = ? WHERE slug = ?",
+                        (cost_tl, sale_tl, old_tl, it.get("id", ""), slug),
+                    )
+                    updated += 1
+        except Exception:
+            continue
+    conn.commit()
+    conn.close()
+    return updated
 
 
 def slugify(text: str) -> str:
@@ -190,8 +254,20 @@ class ExpenseIn(BaseModel):
 # ---------------- Public Storefront ---------------- #
 
 
+ACTIVE_VISITORS: dict = {}
+
+
 @app.get("/api/store/config")
-def get_store_config():
+def get_store_config(request: Request):
+    import time as _t
+
+    ip = get_client_ip(request)
+    now_ts = _t.time()
+    ACTIVE_VISITORS[ip] = now_ts
+    # Prune visitors inactive > 10 minutes
+    for k in [k for k, v in ACTIVE_VISITORS.items() if now_ts - v > 600]:
+        ACTIVE_VISITORS.pop(k, None)
+
     conn = get_db()
     rows = conn.execute("SELECT key, value FROM site_settings").fetchall()
     public_keys = {
@@ -215,13 +291,16 @@ def get_store_config():
     total_products = conn.execute(
         "SELECT COUNT(*) FROM products WHERE is_active = 1"
     ).fetchone()[0]
+    total_users = conn.execute("SELECT COUNT(*) FROM users").fetchone()[0]
     conn.close()
     return {
         "settings": settings,
         "categories": categories,
         "stats": {
-            "total_orders": total_orders + 1240,
+            "total_orders": total_orders,
             "total_products": total_products,
+            "total_users": total_users,
+            "live_visitors": len(ACTIVE_VISITORS),
             "instant_rate": "%99.8",
         },
     }
@@ -2008,57 +2087,32 @@ def admin_test_supplier(admin: dict = Depends(require_admin)):
 
 @app.post("/api/admin/integrations/sync-foxreload-prices")
 def admin_sync_foxreload_prices(admin: dict = Depends(require_admin)):
-    import urllib.parse
-    import urllib.request
-
-    conn = get_db()
-    s = get_settings_dict(conn)
-    api_url = s.get("supplier_api_url", "").strip().rstrip("/") or "https://public-api.foxreload.com"
-    api_key = s.get("supplier_api_key", "").strip()
-    if not api_key:
-        conn.close()
-        raise HTTPException(status_code=400, detail="Önce FoxReload API Key kaydedin.")
-
-    usd_try = 36.0
-    max_pct = float(s.get("max_profit_pct", "25") or 25)
-    if max_pct > 30:
-        max_pct = 30.0
-
-    mapping = {
-        "steam-20-usd": "Steam Wallet 20",
-        "chatgpt-plus-1-ay": "ChatGPT Plus",
-        "spotify-premium-3-ay": "Spotify Gift Card",
-        "windows-11-pro-key": "Windows 11",
-        "valorant-1450-vp": "Valorant",
-    }
-    updated = 0
-    for slug, q in mapping.items():
-        try:
-            url = f"{api_url}/api/products/search?query={urllib.parse.quote(q)}&withStockOnly=true&limit=1"
-            req = urllib.request.Request(
-                url,
-                headers={"X-API-Key": api_key, "X-Currency": "usd", "Accept": "application/json"},
-            )
-            with urllib.request.urlopen(req, timeout=10) as r:
-                items = json.loads(r.read().decode("utf-8"))
-            if items:
-                it = items[0]
-                usd_price = float(it.get("price") or 0)
-                if usd_price > 0:
-                    cost_tl = round(usd_price * usd_try, 2)
-                    sale_tl = round(cost_tl * (1.0 + min(max_pct, 25.0) / 100.0), 2)
-                    old_tl = round(sale_tl * 1.25, 2)
-                    conn.execute(
-                        "UPDATE products SET cost_price = ?, price = ?, old_price = ?, supplier_product_id = ? WHERE slug = ?",
-                        (cost_tl, sale_tl, old_tl, it.get("id", ""), slug),
-                    )
-                    updated += 1
-        except Exception:
-            continue
-    conn.commit()
-    conn.close()
+    updated = _run_foxreload_sync_internal()
     log_activity(admin["username"], "YÖNETİM", f"FoxReload canlı fiyatları eşitlendi ({updated} ürün)")
     return {"updated": updated, "message": f"{updated} ürünün alış maliyeti ve satış fiyatı FoxReload canlı USD kuruna göre güncellendi!"}
+
+
+@app.get("/sitemap.xml", response_class=PlainTextResponse)
+def serve_sitemap(request: Request):
+    base = str(request.base_url).rstrip("/")
+    conn = get_db()
+    prods = [r["slug"] for r in conn.execute("SELECT slug FROM products WHERE is_active = 1").fetchall()]
+    posts = [r["slug"] for r in conn.execute("SELECT slug FROM blog_posts WHERE is_published = 1").fetchall()]
+    conn.close()
+    urls = [f"{base}/", f"{base}/blog", f"{base}/sss", f"{base}/cuzdan", f"{base}/destek"]
+    urls += [f"{base}/urun/{s}" for s in prods]
+    urls += [f"{base}/blog/{s}" for s in posts]
+    xml_items = "".join(f"<url><loc>{u}</loc></url>" for u in urls)
+    return PlainTextResponse(
+        content=f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{xml_items}</urlset>',
+        media_type="application/xml",
+    )
+
+
+@app.get("/robots.txt", response_class=PlainTextResponse)
+def serve_robots(request: Request):
+    base = str(request.base_url).rstrip("/")
+    return f"User-agent: *\nAllow: /\nSitemap: {base}/sitemap.xml\n"
 
 
 # ---------------- Public Blog APIs ---------------- #
