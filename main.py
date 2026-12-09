@@ -941,30 +941,22 @@ def delete_saved_card(card_id: int, user: dict = Depends(get_current_user)):
 def create_deposit(data: DepositIn, user: dict = Depends(get_current_user)):
     conn = get_db()
     now = utc_now()
-    # Online card demo approves instantly; Havale/EFT waits for admin approval
-    is_instant = "Kart" in data.payment_method or "Online" in data.payment_method
-    tx_status = "approved" if is_instant else "pending"
+    tx_status = "pending"
 
     cur = conn.cursor()
     cur.execute(
         """
         INSERT INTO wallet_transactions (user_id, amount, tx_type, payment_method, status, note, created_at)
-        VALUES (?, ?, 'deposit', ?, ?, ?, ?)
+        VALUES (?, ?, 'deposit', '7/24 FAST / Havale / EFT', ?, ?, ?)
         """,
         (
             user["id"],
             round(data.amount, 2),
-            data.payment_method,
             tx_status,
-            data.note or "Bakiye yükleme",
+            data.note or "FAST / Havale / EFT bildirimi",
             now,
         ),
     )
-    if is_instant:
-        cur.execute(
-            "UPDATE users SET balance = ROUND(balance + ?, 2) WHERE id = ?",
-            (round(data.amount, 2), user["id"]),
-        )
     conn.commit()
     new_bal = conn.execute(
         "SELECT balance FROM users WHERE id = ?", (user["id"],)
@@ -973,11 +965,7 @@ def create_deposit(data: DepositIn, user: dict = Depends(get_current_user)):
     return {
         "status": tx_status,
         "new_balance": new_bal,
-        "message": (
-            "Bakiye anında hesabınıza tanımlandı!"
-            if is_instant
-            else "Ödeme bildiriminiz alındı. Yönetici onayından sonra bakiyenize yansıyacaktır."
-        ),
+        "message": "FAST / Havale ödeme bildiriminiz alındı. Yönetici onayından sonra bakiyenize yansıyacaktır.",
     }
 
 
